@@ -1,0 +1,8 @@
+* -text
+*.uasset binary
+*.umap binary
+*.glb binary
+*.pdf binary
+*.png binary
+*.jpg binary
+*.mp4 binary

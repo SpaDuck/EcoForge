@@ -1,0 +1,22 @@
+[
+	{
+		"Name": "ECO_RAINFOREST_HERB_001",
+		"EntityId": "ECO_RAINFOREST_HERB_001",
+		"DisplayName": "Rainforest Moss Deer",
+		"Biome": "Rainforest",
+		"Role": "Herbivore",
+		"Personality": "(Timidity=0.850000,Aggression=0.100000,Curiosity=0.650000,Sociability=0.400000,NocturnalPreference=0.200000)",
+		"BaseMoveSpeed": 380,
+		"SenseRadius": 1400,
+		"PortraitTexture": "/Game/EcoForge/Generated/Textures/T_Eco_Rainforest_Herb_001.T_Eco_Rainforest_Herb_001",
+		"BodyTintColor": "(R=0.300000,G=0.800000,B=0.450000,A=1.000000)",
+		"Rules": [
+			"(RuleId=\"RULE_FLEE_THREAT\",Priority=90,bMatchWeather=False,RequiredWeather=Sunny,bMatchTime=False,RequiredTime=Day,bMatchStimulus=True,RequiredStimulus=PredatorNear,MinHumidity=0.000000,TargetState=Flee,NextFallbackState=Idle,DialogueKey=\"DLG_FLEE\")",
+			"(RuleId=\"RULE_FORAGE_LUSH\",Priority=60,bMatchWeather=False,RequiredWeather=Sunny,bMatchTime=False,RequiredTime=Day,bMatchStimulus=True,RequiredStimulus=BerryReady,MinHumidity=0.750000,TargetState=Forage,NextFallbackState=Idle,DialogueKey=\"DLG_FORAGE\")"
+		],
+		"Dialogues": [
+			"(DialogueKey=\"DLG_FLEE\",Text=\"Danger nearby!\",VoiceId=\"zh-CN-XiaoxiaoNeural\",AudioAsset=\"/Game/EcoForge/Generated/Audio/S_Eco_Rainforest_Herb_001_Flee.S_Eco_Rainforest_Herb_001_Flee\")",
+			"(DialogueKey=\"DLG_FORAGE\",Text=\"Fresh berries!\",VoiceId=\"zh-CN-XiaoxiaoNeural\",AudioAsset=\"/Game/EcoForge/Generated/Audio/S_Eco_Rainforest_Herb_001_Forage.S_Eco_Rainforest_Herb_001_Forage\")"
+		]
+	}
+]

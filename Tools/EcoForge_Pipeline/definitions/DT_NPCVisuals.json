@@ -1,0 +1,342 @@
+[
+	{
+		"Name": "Barbarian",
+		"Mesh": "/Game/EcoForge/Models/Characters/Barbarian/Barbarian.Barbarian",
+		"AnimBlueprint": "None",
+		"AnimationSet": "Local",
+		"Scale": 0.78,
+		"bDefault": false,
+		"LegacyNPCIds": [
+			"100001"
+		]
+	},
+	{
+		"Name": "Rogue",
+		"Mesh": "/Game/EcoForge/Models/Characters/Rogue/Rogue.Rogue",
+		"AnimBlueprint": "None",
+		"AnimationSet": "Local",
+		"Scale": 0.75,
+		"bDefault": false,
+		"LegacyNPCIds": [
+			"100002"
+		]
+	},
+	{
+		"Name": "Rogue_Hooded",
+		"Mesh": "/Game/EcoForge/Models/Characters/Rogue_Hooded/Rogue_Hooded.Rogue_Hooded",
+		"AnimBlueprint": "None",
+		"AnimationSet": "Local",
+		"Scale": 0.78,
+		"bDefault": false,
+		"LegacyNPCIds": [
+			"100003"
+		]
+	},
+	{
+		"Name": "Quinn",
+		"Mesh": "/Game/Characters/Mannequins/Meshes/SKM_Quinn.SKM_Quinn",
+		"AnimBlueprint": "/Game/Characters/Mannequins/Animations/ABP_Quinn.ABP_Quinn_C",
+		"AnimationSet": "None",
+		"Scale": 1.0,
+		"bDefault": true,
+		"LegacyNPCIds": [
+			"100004"
+		]
+	},
+	{
+		"Name": "Knight",
+		"Mesh": "/Game/EcoForge/Models/Characters/Knight/Knight.Knight",
+		"AnimBlueprint": "None",
+		"AnimationSet": "Local",
+		"Scale": 0.8,
+		"bDefault": false,
+		"LegacyNPCIds": [
+			"100005"
+		]
+	},
+	{
+		"Name": "Mage",
+		"Mesh": "/Game/EcoForge/Models/Characters/Mage/Mage.Mage",
+		"AnimBlueprint": "None",
+		"AnimationSet": "Local",
+		"Scale": 0.76,
+		"bDefault": false,
+		"LegacyNPCIds": [
+			"100006"
+		]
+	},
+	{
+		"Name": "Skeleton_Warrior",
+		"Mesh": "/Game/EcoForge/Models/Characters/Skeleton_Warrior/Skeleton_Warrior.Skeleton_Warrior",
+		"AnimBlueprint": "None",
+		"AnimationSet": "Local",
+		"Scale": 0.8,
+		"bDefault": false,
+		"LegacyNPCIds": [
+			"100007"
+		]
+	},
+	{
+		"Name": "Skeleton_Rogue",
+		"Mesh": "/Game/EcoForge/Models/Characters/Skeleton_Rogue/Skeleton_Rogue.Skeleton_Rogue",
+		"AnimBlueprint": "None",
+		"AnimationSet": "Local",
+		"Scale": 0.78,
+		"bDefault": false,
+		"LegacyNPCIds": [
+			"100008"
+		]
+	},
+	{
+		"Name": "AvianSwordsman",
+		"Mesh": "/Game/EcoForge/Models/Characters/AvianSwordsman/AvianSwordsman.AvianSwordsman",
+		"AnimBlueprint": "None",
+		"AnimationSet": "Medium",
+		"Scale": 0.77,
+		"bDefault": false,
+		"LegacyNPCIds": []
+	},
+	{
+		"Name": "Cleric",
+		"Mesh": "/Game/EcoForge/Models/Characters/Cleric/Cleric1.Cleric1",
+		"AnimBlueprint": "None",
+		"AnimationSet": "Medium",
+		"Scale": 0.83,
+		"bDefault": false,
+		"LegacyNPCIds": []
+	},
+	{
+		"Name": "Druid",
+		"Mesh": "/Game/EcoForge/Models/Characters/Druid/Druid1.Druid1",
+		"AnimBlueprint": "None",
+		"AnimationSet": "Medium",
+		"Scale": 0.65,
+		"bDefault": false,
+		"LegacyNPCIds": []
+	},
+	{
+		"Name": "Engineer",
+		"Mesh": "/Game/EcoForge/Models/Characters/Engineer/Engineer1.Engineer1",
+		"AnimBlueprint": "None",
+		"AnimationSet": "Medium",
+		"Scale": 0.79,
+		"bDefault": false,
+		"LegacyNPCIds": []
+	},
+	{
+		"Name": "Farmer_A",
+		"Mesh": "/Game/EcoForge/Models/Characters/Farmer_A/Farmer_A.Farmer_A",
+		"AnimBlueprint": "None",
+		"AnimationSet": "Medium",
+		"Scale": 0.75,
+		"bDefault": false,
+		"LegacyNPCIds": []
+	},
+	{
+		"Name": "Farmer_B",
+		"Mesh": "/Game/EcoForge/Models/Characters/Farmer_B/Farmer_B.Farmer_B",
+		"AnimBlueprint": "None",
+		"AnimationSet": "Medium",
+		"Scale": 0.77,
+		"bDefault": false,
+		"LegacyNPCIds": []
+	},
+	{
+		"Name": "Helper_A",
+		"Mesh": "/Game/EcoForge/Models/Characters/Helper_A/Helper_A.Helper_A",
+		"AnimBlueprint": "None",
+		"AnimationSet": "Medium",
+		"Scale": 0.74,
+		"bDefault": false,
+		"LegacyNPCIds": []
+	},
+	{
+		"Name": "Helper_B",
+		"Mesh": "/Game/EcoForge/Models/Characters/Helper_B/Helper_B.Helper_B",
+		"AnimBlueprint": "None",
+		"AnimationSet": "Medium",
+		"Scale": 0.75,
+		"bDefault": false,
+		"LegacyNPCIds": []
+	},
+	{
+		"Name": "Hiker",
+		"Mesh": "/Game/EcoForge/Models/Characters/Hiker/Hiker1.Hiker1",
+		"AnimBlueprint": "None",
+		"AnimationSet": "Medium",
+		"Scale": 0.78,
+		"bDefault": false,
+		"LegacyNPCIds": []
+	},
+	{
+		"Name": "Hoarder",
+		"Mesh": "/Game/EcoForge/Models/Characters/Hoarder/Hoarder1.Hoarder1",
+		"AnimBlueprint": "None",
+		"AnimationSet": "Medium",
+		"Scale": 0.75,
+		"bDefault": false,
+		"LegacyNPCIds": []
+	},
+	{
+		"Name": "Lorekeeper",
+		"Mesh": "/Game/EcoForge/Models/Characters/Lorekeeper/Lorekeeper1.Lorekeeper1",
+		"AnimBlueprint": "None",
+		"AnimationSet": "Medium",
+		"Scale": 0.84,
+		"bDefault": false,
+		"LegacyNPCIds": []
+	},
+	{
+		"Name": "Marksman",
+		"Mesh": "/Game/EcoForge/Models/Characters/Marksman/Marksman1.Marksman1",
+		"AnimBlueprint": "None",
+		"AnimationSet": "Medium",
+		"Scale": 0.81,
+		"bDefault": false,
+		"LegacyNPCIds": []
+	},
+	{
+		"Name": "Ninja",
+		"Mesh": "/Game/EcoForge/Models/Characters/Ninja/Ninja1.Ninja1",
+		"AnimBlueprint": "None",
+		"AnimationSet": "Medium",
+		"Scale": 0.75,
+		"bDefault": false,
+		"LegacyNPCIds": []
+	},
+	{
+		"Name": "OrcRaider",
+		"Mesh": "/Game/EcoForge/Models/Characters/OrcRaider/OrcRaider.OrcRaider",
+		"AnimBlueprint": "None",
+		"AnimationSet": "Medium",
+		"Scale": 0.73,
+		"bDefault": false,
+		"LegacyNPCIds": []
+	},
+	{
+		"Name": "Paladin",
+		"Mesh": "/Game/EcoForge/Models/Characters/Paladin/Paladin1.Paladin1",
+		"AnimBlueprint": "None",
+		"AnimationSet": "Medium",
+		"Scale": 0.76,
+		"bDefault": false,
+		"LegacyNPCIds": []
+	},
+	{
+		"Name": "Paladin_with_Helmet",
+		"Mesh": "/Game/EcoForge/Models/Characters/Paladin_with_Helmet/Paladin_with_Helmet.Paladin_with_Helmet",
+		"AnimBlueprint": "None",
+		"AnimationSet": "Medium",
+		"Scale": 0.75,
+		"bDefault": false,
+		"LegacyNPCIds": []
+	},
+	{
+		"Name": "Protagonist_A",
+		"Mesh": "/Game/EcoForge/Models/Characters/Protagonist_A/Protagonist_A.Protagonist_A",
+		"AnimBlueprint": "None",
+		"AnimationSet": "Medium",
+		"Scale": 0.77,
+		"bDefault": false,
+		"LegacyNPCIds": []
+	},
+	{
+		"Name": "Protagonist_B",
+		"Mesh": "/Game/EcoForge/Models/Characters/Protagonist_B/Protagonist_B.Protagonist_B",
+		"AnimBlueprint": "None",
+		"AnimationSet": "Medium",
+		"Scale": 0.78,
+		"bDefault": false,
+		"LegacyNPCIds": []
+	},
+	{
+		"Name": "Ranger",
+		"Mesh": "/Game/EcoForge/Models/Characters/Ranger/Ranger1.Ranger1",
+		"AnimBlueprint": "None",
+		"AnimationSet": "Medium",
+		"Scale": 0.79,
+		"bDefault": false,
+		"LegacyNPCIds": []
+	},
+	{
+		"Name": "Skeleton_Mage",
+		"Mesh": "/Game/EcoForge/Models/Characters/Skeleton_Mage/Skeleton_Mage.Skeleton_Mage",
+		"AnimBlueprint": "None",
+		"AnimationSet": "Local",
+		"Scale": 0.68,
+		"bDefault": false,
+		"LegacyNPCIds": []
+	},
+	{
+		"Name": "Skeleton_Minion",
+		"Mesh": "/Game/EcoForge/Models/Characters/Skeleton_Minion/Skeleton_Minion.Skeleton_Minion",
+		"AnimBlueprint": "None",
+		"AnimationSet": "Local",
+		"Scale": 0.83,
+		"bDefault": false,
+		"LegacyNPCIds": []
+	},
+	{
+		"Name": "Survivalist",
+		"Mesh": "/Game/EcoForge/Models/Characters/Survivalist/Survivalist1.Survivalist1",
+		"AnimBlueprint": "None",
+		"AnimationSet": "Medium",
+		"Scale": 0.79,
+		"bDefault": false,
+		"LegacyNPCIds": []
+	},
+	{
+		"Name": "Tiefling",
+		"Mesh": "/Game/EcoForge/Models/Characters/Tiefling/Tiefling1.Tiefling1",
+		"AnimBlueprint": "None",
+		"AnimationSet": "Medium",
+		"Scale": 0.77,
+		"bDefault": false,
+		"LegacyNPCIds": []
+	},
+	{
+		"Name": "Vampire",
+		"Mesh": "/Game/EcoForge/Models/Characters/Vampire/Vampire1.Vampire1",
+		"AnimBlueprint": "None",
+		"AnimationSet": "Medium",
+		"Scale": 0.81,
+		"bDefault": false,
+		"LegacyNPCIds": []
+	},
+	{
+		"Name": "Witch",
+		"Mesh": "/Game/EcoForge/Models/Characters/Witch/Witch1.Witch1",
+		"AnimBlueprint": "None",
+		"AnimationSet": "Medium",
+		"Scale": 0.69,
+		"bDefault": false,
+		"LegacyNPCIds": []
+	},
+	{
+		"Name": "Barbarian_Large",
+		"Mesh": "/Game/EcoForge/Models/Characters/Barbarian_Large/Barbarian_Large.Barbarian_Large",
+		"AnimBlueprint": "None",
+		"AnimationSet": "Large",
+		"Scale": 0.44,
+		"bDefault": false,
+		"LegacyNPCIds": []
+	},
+	{
+		"Name": "BlackKnight",
+		"Mesh": "/Game/EcoForge/Models/Characters/BlackKnight/BlackKnight1.BlackKnight1",
+		"AnimBlueprint": "None",
+		"AnimationSet": "Large",
+		"Scale": 0.38,
+		"bDefault": false,
+		"LegacyNPCIds": []
+	},
+	{
+		"Name": "OrcBrute",
+		"Mesh": "/Game/EcoForge/Models/Characters/OrcBrute/OrcBrute.OrcBrute",
+		"AnimBlueprint": "None",
+		"AnimationSet": "Large",
+		"Scale": 0.43,
+		"bDefault": false,
+		"LegacyNPCIds": []
+	}
+]

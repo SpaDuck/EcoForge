@@ -1,0 +1,8 @@
+[
+  {"location_id": "Loc_Blacksmith", "display_name": "铁匠铺", "category": "Work"},
+  {"location_id": "Loc_Tavern", "display_name": "营地酒馆篝火区", "category": "Dining"},
+  {"location_id": "Loc_House", "display_name": "营地木屋居所", "category": "Home"},
+  {"location_id": "Loc_CampSquare", "display_name": "营地观测台", "category": "Observation"},
+  {"location_id": "Loc_BerryGrove", "display_name": "浆果灌木林", "category": "Foraging"},
+  {"location_id": "Loc_WildEdge", "display_name": "密林边缘", "category": "Wilderness"}
+]

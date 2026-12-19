@@ -1,0 +1,49 @@
+[
+	{
+		"Name": "Dead",
+		"StateTag":
+		{
+			"TagName": "State.Dead"
+		},
+		"bBlockAll": true,
+		"BlockedFunctions": []
+	},
+	{
+		"Name": "Stunned",
+		"StateTag":
+		{
+			"TagName": "State.Stunned"
+		},
+		"bBlockAll": true,
+		"BlockedFunctions": []
+	},
+	{
+		"Name": "Disarmed",
+		"StateTag":
+		{
+			"TagName": "State.Disarmed"
+		},
+		"bBlockAll": false,
+		"BlockedFunctions": [
+			"Weapon"
+		]
+	},
+	{
+		"Name": "Seated",
+		"StateTag":
+		{
+			"TagName": "State.Seated"
+		},
+		"bBlockAll": false,
+		"BlockedFunctions": []
+	},
+	{
+		"Name": "InCombat",
+		"StateTag":
+		{
+			"TagName": "State.InCombat"
+		},
+		"bBlockAll": false,
+		"BlockedFunctions": []
+	}
+]

@@ -1,0 +1,1313 @@
+{
+  "npcs": [
+    "100001",
+    "100002",
+    "100003",
+    "100004",
+    "100005",
+    "100006",
+    "100007",
+    "100008",
+    "100009",
+    "100010"
+  ],
+  "slot_root": "/Game/EcoForge/DataTown/SlotA",
+  "tables": {
+    "DT_NPCIdentities": [
+      {
+        "BaseMoveSpeed": 330.0,
+        "DisplayName": "老铁匠·雷恩",
+        "Faction": "Town",
+        "GrantedAbilities": [
+          {
+            "TagName": "Ability.Move"
+          },
+          {
+            "TagName": "Ability.Interact"
+          },
+          {
+            "TagName": "Ability.Wait"
+          },
+          {
+            "TagName": "Ability.Combat"
+          },
+          {
+            "TagName": "Ability.Patrol"
+          }
+        ],
+        "Name": "200001",
+        "Occupation": "铁匠",
+        "OwnerTag": {
+          "TagName": "Owner.Blacksmith"
+        },
+        "SenseRadius": 1500.0,
+        "VisualColor": {
+          "A": 1.0,
+          "B": 0.03560131487502034,
+          "G": 0.1301364766903643,
+          "R": 0.5583403896342679
+        }
+      },
+      {
+        "BaseMoveSpeed": 380.0,
+        "DisplayName": "铁匠学徒·小安",
+        "Faction": "Town",
+        "GrantedAbilities": [
+          {
+            "TagName": "Ability.Move"
+          },
+          {
+            "TagName": "Ability.Interact"
+          },
+          {
+            "TagName": "Ability.Wait"
+          }
+        ],
+        "Name": "200002",
+        "Occupation": "铁匠学徒",
+        "OwnerTag": {
+          "TagName": "Owner.Apprentice"
+        },
+        "SenseRadius": 1250.0,
+        "VisualColor": {
+          "A": 1.0,
+          "B": 0.08865558628577294,
+          "G": 0.4072402119017367,
+          "R": 0.8148465722161012
+        }
+      },
+      {
+        "BaseMoveSpeed": 280.0,
+        "DisplayName": "居民·老陈",
+        "Faction": "Town",
+        "GrantedAbilities": [
+          {
+            "TagName": "Ability.Move"
+          },
+          {
+            "TagName": "Ability.Interact"
+          },
+          {
+            "TagName": "Ability.Wait"
+          },
+          {
+            "TagName": "Ability.Patrol"
+          }
+        ],
+        "Name": "200003",
+        "Occupation": "居民",
+        "OwnerTag": {
+          "TagName": "Owner.ResidentA"
+        },
+        "SenseRadius": 1100.0,
+        "VisualColor": {
+          "A": 1.0,
+          "B": 0.14126329114027164,
+          "G": 0.25415209433082675,
+          "R": 0.12213877222960187
+        }
+      },
+      {
+        "BaseMoveSpeed": 320.0,
+        "DisplayName": "居民·阿花",
+        "Faction": "Town",
+        "GrantedAbilities": [
+          {
+            "TagName": "Ability.Move"
+          },
+          {
+            "TagName": "Ability.Interact"
+          },
+          {
+            "TagName": "Ability.Wait"
+          },
+          {
+            "TagName": "Ability.Patrol"
+          }
+        ],
+        "Name": "200004",
+        "Occupation": "居民",
+        "OwnerTag": {
+          "TagName": "Owner.ResidentB"
+        },
+        "SenseRadius": 1100.0,
+        "VisualColor": {
+          "A": 1.0,
+          "B": 0.3613067797835095,
+          "G": 0.25415209433082675,
+          "R": 0.665387298282272
+        },
+        "VisualPreset": "Farmer_B"
+      },
+      {
+        "BaseMoveSpeed": 430.0,
+        "DisplayName": "镇卫士兵·铁柱",
+        "Faction": "Town",
+        "GrantedAbilities": [
+          {
+            "TagName": "Ability.Move"
+          },
+          {
+            "TagName": "Ability.Interact"
+          },
+          {
+            "TagName": "Ability.Wait"
+          },
+          {
+            "TagName": "Ability.Patrol"
+          },
+          {
+            "TagName": "Ability.Combat"
+          }
+        ],
+        "Name": "200005",
+        "Occupation": "镇卫士兵",
+        "OwnerTag": {
+          "TagName": ""
+        },
+        "SenseRadius": 2400.0,
+        "VisualColor": {
+          "A": 1.0,
+          "B": 0.6104955708078648,
+          "G": 0.19120168274079138,
+          "R": 0.0382043715953465
+        }
+      },
+      {
+        "BaseMoveSpeed": 350.0,
+        "DisplayName": "酒馆老板·老周",
+        "Faction": "Town",
+        "GrantedAbilities": [
+          {
+            "TagName": "Ability.Move"
+          },
+          {
+            "TagName": "Ability.Interact"
+          },
+          {
+            "TagName": "Ability.Wait"
+          },
+          {
+            "TagName": "Ability.ServeCustomer"
+          },
+          {
+            "TagName": "Ability.DoorControl"
+          }
+        ],
+        "Name": "200006",
+        "Occupation": "酒馆老板",
+        "OwnerTag": {
+          "TagName": "Owner.TavernKeeper"
+        },
+        "SenseRadius": 1500.0,
+        "VisualColor": {
+          "A": 1.0,
+          "B": 0.5394794890121072,
+          "G": 0.162029375639111,
+          "R": 0.30946892281750854
+        }
+      },
+      {
+        "BaseMoveSpeed": 450.0,
+        "DisplayName": "强盗头目·疤脸",
+        "Faction": "Bandit",
+        "GrantedAbilities": [
+          {
+            "TagName": "Ability.Move"
+          },
+          {
+            "TagName": "Ability.Interact"
+          },
+          {
+            "TagName": "Ability.Wait"
+          },
+          {
+            "TagName": "Ability.Combat"
+          }
+        ],
+        "Name": "200007",
+        "Occupation": "强盗头目",
+        "OwnerTag": {
+          "TagName": ""
+        },
+        "SenseRadius": 1800.0,
+        "VisualColor": {
+          "A": 1.0,
+          "B": 0.028426039504420793,
+          "G": 0.012983032342173012,
+          "R": 0.31854677812509186
+        }
+      },
+      {
+        "BaseMoveSpeed": 410.0,
+        "DisplayName": "强盗喽啰·黑牙",
+        "Faction": "Bandit",
+        "GrantedAbilities": [
+          {
+            "TagName": "Ability.Move"
+          },
+          {
+            "TagName": "Ability.Interact"
+          },
+          {
+            "TagName": "Ability.Wait"
+          },
+          {
+            "TagName": "Ability.Combat"
+          }
+        ],
+        "Name": "200008",
+        "Occupation": "强盗喽啰",
+        "OwnerTag": {
+          "TagName": ""
+        },
+        "SenseRadius": 1800.0,
+        "VisualColor": {
+          "A": 1.0,
+          "B": 0.05126945837404324,
+          "G": 0.04091519690685319,
+          "R": 0.6104955708078648
+        }
+      },
+      {
+        "BaseMoveSpeed": 300.0,
+        "DisplayName": "灰雀",
+        "Faction": "Bandit",
+        "GrantedAbilities": [
+          {
+            "TagName": "Ability.Move"
+          },
+          {
+            "TagName": "Ability.Interact"
+          },
+          {
+            "TagName": "Ability.Wait"
+          },
+          {
+            "TagName": "Ability.Patrol"
+          },
+          {
+            "Parameters": [
+              {
+                "Key": "TargetFaction",
+                "Value": "Town"
+              }
+            ],
+            "TagName": "Ability.Disguise"
+          }
+        ],
+        "Name": "200009",
+        "Occupation": "强盗探子",
+        "OwnerTag": {
+          "TagName": "Owner.Guest"
+        },
+        "SenseRadius": 1200.0,
+        "VisualColor": {
+          "A": 1.0,
+          "B": 0.1119324278369056,
+          "G": 0.18116424424986022,
+          "R": 0.2195261997292692
+        },
+        "VisualPreset": "Tiefling"
+      },
+      {
+        "BaseMoveSpeed": 300.0,
+        "DisplayName": "阿禾",
+        "Faction": "Town",
+        "GrantedAbilities": [
+          {
+            "TagName": "Ability.Move"
+          },
+          {
+            "TagName": "Ability.Interact"
+          },
+          {
+            "TagName": "Ability.Wait"
+          },
+          {
+            "TagName": "Ability.Patrol"
+          },
+          {
+            "TagName": "Ability.AnnounceNoon"
+          }
+        ],
+        "Name": "200010",
+        "Occupation": "广场报时员",
+        "OwnerTag": {
+          "TagName": "Owner.Guest"
+        },
+        "SenseRadius": 1000.0,
+        "VisualColor": {
+          "A": 1.0,
+          "B": 1.0,
+          "G": 1.0,
+          "R": 1.0
+        },
+        "VisualPreset": "Hiker"
+      }
+    ],
+    "DT_NPCMaster": [
+      {
+        "BaseScheduleTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCSchedules.DT_NPCSchedules",
+        "DisplayName": "老铁匠·雷恩",
+        "IdentityRowId": "200001",
+        "IdentityTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCIdentities.DT_NPCIdentities",
+        "Name": "100001",
+        "ReactionLibraryTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCReactions.DT_NPCReactions",
+        "ReactionRowIds": [
+          "400002",
+          "400011"
+        ],
+        "Reactions": [
+          {
+            "ReactionId": "400002",
+            "bEnabled": true
+          },
+          {
+            "ReactionId": "400011",
+            "bEnabled": true
+          }
+        ],
+        "ScheduleRowIds": [
+          "300001",
+          "300002",
+          "300003",
+          "300004"
+        ]
+      },
+      {
+        "BaseScheduleTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCSchedules.DT_NPCSchedules",
+        "DisplayName": "铁匠学徒·小安",
+        "IdentityRowId": "200002",
+        "IdentityTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCIdentities.DT_NPCIdentities",
+        "Name": "100002",
+        "ReactionLibraryTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCReactions.DT_NPCReactions",
+        "ReactionRowIds": [
+          "400001",
+          "400004"
+        ],
+        "Reactions": [
+          {
+            "ReactionId": "400001",
+            "bEnabled": true
+          },
+          {
+            "ReactionId": "400004",
+            "bEnabled": true
+          }
+        ],
+        "ScheduleRowIds": [
+          "300005",
+          "300006",
+          "300007"
+        ]
+      },
+      {
+        "BaseScheduleTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCSchedules.DT_NPCSchedules",
+        "DisplayName": "居民·老陈",
+        "IdentityRowId": "200003",
+        "IdentityTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCIdentities.DT_NPCIdentities",
+        "Name": "100003",
+        "ReactionLibraryTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCReactions.DT_NPCReactions",
+        "ReactionRowIds": [
+          "400001"
+        ],
+        "Reactions": [
+          {
+            "ReactionId": "400001",
+            "bEnabled": true
+          }
+        ],
+        "ScheduleRowIds": [
+          "300008",
+          "300009",
+          "300010",
+          "300011"
+        ]
+      },
+      {
+        "BaseScheduleTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCSchedules.DT_NPCSchedules",
+        "DisplayName": "居民·阿花",
+        "IdentityRowId": "200004",
+        "IdentityTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCIdentities.DT_NPCIdentities",
+        "Name": "100004",
+        "ReactionLibraryTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCReactions.DT_NPCReactions",
+        "ReactionRowIds": [
+          "400001"
+        ],
+        "Reactions": [
+          {
+            "ReactionId": "400001",
+            "bEnabled": true
+          }
+        ],
+        "ScheduleRowIds": [
+          "300012",
+          "300013",
+          "300014",
+          "300015"
+        ]
+      },
+      {
+        "BaseScheduleTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCSchedules.DT_NPCSchedules",
+        "DisplayName": "镇卫士兵·铁柱",
+        "IdentityRowId": "200005",
+        "IdentityTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCIdentities.DT_NPCIdentities",
+        "Name": "100005",
+        "ReactionLibraryTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCReactions.DT_NPCReactions",
+        "ReactionRowIds": [
+          "400002"
+        ],
+        "Reactions": [
+          {
+            "ReactionId": "400002",
+            "bEnabled": true
+          }
+        ],
+        "ScheduleRowIds": [
+          "300016"
+        ]
+      },
+      {
+        "BaseScheduleTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCSchedules.DT_NPCSchedules",
+        "DisplayName": "酒馆老板·老周",
+        "IdentityRowId": "200006",
+        "IdentityTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCIdentities.DT_NPCIdentities",
+        "Name": "100006",
+        "ReactionLibraryTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCReactions.DT_NPCReactions",
+        "ReactionRowIds": [
+          "400003",
+          "400005",
+          "400006",
+          "400007"
+        ],
+        "Reactions": [
+          {
+            "ReactionId": "400003",
+            "bEnabled": true
+          },
+          {
+            "ReactionId": "400005",
+            "bEnabled": true
+          },
+          {
+            "ReactionId": "400006",
+            "bEnabled": true
+          },
+          {
+            "ReactionId": "400007",
+            "bEnabled": true
+          }
+        ],
+        "ScheduleRowIds": [
+          "300017",
+          "300018",
+          "300019"
+        ]
+      },
+      {
+        "BaseScheduleTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCSchedules.DT_NPCSchedules",
+        "DisplayName": "强盗头目·疤脸",
+        "IdentityRowId": "200007",
+        "IdentityTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCIdentities.DT_NPCIdentities",
+        "Name": "100007",
+        "ReactionLibraryTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCReactions.DT_NPCReactions",
+        "ReactionRowIds": [
+          "400008"
+        ],
+        "Reactions": [
+          {
+            "ReactionId": "400008",
+            "bEnabled": true
+          }
+        ],
+        "ScheduleRowIds": [
+          "300020"
+        ]
+      },
+      {
+        "BaseScheduleTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCSchedules.DT_NPCSchedules",
+        "DisplayName": "强盗喽啰·黑牙",
+        "IdentityRowId": "200008",
+        "IdentityTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCIdentities.DT_NPCIdentities",
+        "Name": "100008",
+        "ReactionLibraryTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCReactions.DT_NPCReactions",
+        "ReactionRowIds": [
+          "400008"
+        ],
+        "Reactions": [
+          {
+            "ReactionId": "400008",
+            "bEnabled": true
+          }
+        ],
+        "ScheduleRowIds": [
+          "300021"
+        ]
+      },
+      {
+        "BaseScheduleTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCSchedules.DT_NPCSchedules",
+        "DisplayName": "灰雀",
+        "IdentityRowId": "200009",
+        "IdentityTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCIdentities.DT_NPCIdentities",
+        "Name": "100009",
+        "ReactionLibraryTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCReactions.DT_NPCReactions",
+        "ReactionRowIds": [
+          "400012"
+        ],
+        "Reactions": [
+          {
+            "ReactionId": "400012",
+            "bEnabled": true
+          }
+        ],
+        "ScheduleRowIds": [
+          "300022",
+          "300023",
+          "300024",
+          "300025",
+          "300026",
+          "300027",
+          "300028"
+        ]
+      },
+      {
+        "BaseScheduleTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCSchedules.DT_NPCSchedules",
+        "DisplayName": "阿禾",
+        "IdentityRowId": "200010",
+        "IdentityTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCIdentities.DT_NPCIdentities",
+        "Name": "100010",
+        "ReactionLibraryTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCReactions.DT_NPCReactions",
+        "ReactionRowIds": [],
+        "Reactions": [],
+        "ScheduleRowIds": [
+          "300029",
+          "300030",
+          "300031"
+        ]
+      }
+    ],
+    "DT_NPCReactions": [
+      {
+        "ActionLabel": "回屋避险",
+        "ConditionObjectTag": {
+          "TagName": ""
+        },
+        "DialogueText": "快回屋躲起来！",
+        "DisplayName": "回屋避险",
+        "Name": "400001",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Interact"
+        },
+        "TargetBinding": "HomeBed",
+        "TargetObjectTag": {
+          "TagName": "Interact.Bed"
+        },
+        "TimeWindowEnd": 1440,
+        "TimeWindowStart": 0,
+        "TriggerType": "TownUnderAttack",
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActionLabel": "迎战强盗",
+        "ConditionObjectTag": {
+          "TagName": ""
+        },
+        "DialogueText": "强盗来了，守住小镇！",
+        "DisplayName": "迎战强盗",
+        "Name": "400002",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Combat"
+        },
+        "TargetObjectTag": {
+          "TagName": "World.RaidTarget.Town"
+        },
+        "TimeWindowEnd": 1440,
+        "TimeWindowStart": 0,
+        "TriggerType": "TownUnderAttack",
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActionLabel": "躲回酒馆柜台",
+        "ConditionObjectTag": {
+          "TagName": ""
+        },
+        "DialogueText": "大家别慌，关紧门！",
+        "DisplayName": "躲回酒馆柜台",
+        "Name": "400003",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Interact"
+        },
+        "TargetObjectTag": {
+          "TagName": "Interact.TavernCounter"
+        },
+        "TimeWindowEnd": 1440,
+        "TimeWindowStart": 0,
+        "TriggerType": "TownUnderAttack",
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActionLabel": "接手打铁",
+        "ConditionObjectTag": {
+          "TagName": "Interact.Forge"
+        },
+        "DialogueText": "师父去喝酒了，我来继续打铁！",
+        "DisplayName": "接手打铁",
+        "Name": "400004",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Interact"
+        },
+        "TargetObjectTag": {
+          "TagName": "Interact.Forge"
+        },
+        "TimeWindowEnd": 1260,
+        "TimeWindowStart": 360,
+        "TriggerType": "ObjectVacant",
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActionLabel": "开门迎客",
+        "ConditionObjectTag": {
+          "TagName": "Interact.TavernDoor"
+        },
+        "DialogueText": "早安！酒馆开门迎客！",
+        "DisplayName": "开门迎客",
+        "Name": "400005",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.DoorControl"
+        },
+        "TargetObjectTag": {
+          "TagName": "Interact.TavernDoor"
+        },
+        "TimeWindowEnd": 1320,
+        "TimeWindowStart": 420,
+        "TriggerType": "DoorNeedsOpen",
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActionLabel": "关闭大门",
+        "ConditionObjectTag": {
+          "TagName": "Interact.TavernDoor"
+        },
+        "DialogueText": "打烊了，锁好大门！",
+        "DisplayName": "关闭大门",
+        "Name": "400006",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.DoorControl"
+        },
+        "TargetObjectTag": {
+          "TagName": "Interact.TavernDoor"
+        },
+        "TimeWindowEnd": 420,
+        "TimeWindowStart": 1320,
+        "TriggerType": "DoorNeedsClose",
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActionLabel": "收钱倒酒",
+        "ConditionObjectTag": {
+          "TagName": "Interact.TavernSeat"
+        },
+        "DialogueText": "收您2枚铜币，麦酒满上！",
+        "DisplayName": "收钱倒酒",
+        "Name": "400007",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.ServeCustomer"
+        },
+        "TargetObjectTag": {
+          "TagName": "Interact.TavernSeat"
+        },
+        "TimeWindowEnd": 1320,
+        "TimeWindowStart": 420,
+        "TriggerType": "GuestNeedsService",
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActionLabel": "进攻小镇",
+        "ConditionObjectTag": {
+          "TagName": ""
+        },
+        "DialogueText": "弟兄们，冲进镇子！",
+        "DisplayName": "进攻小镇",
+        "Name": "400008",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Combat"
+        },
+        "TargetObjectTag": {
+          "TagName": "World.RaidTarget.Town"
+        },
+        "TimeWindowEnd": 1440,
+        "TimeWindowStart": 0,
+        "TriggerType": "BanditRaidActive",
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActionLabel": "返回营地留守",
+        "ConditionObjectTag": {
+          "TagName": ""
+        },
+        "DialogueText": "你们去吧，我留下看守营地。",
+        "DisplayName": "撤回强盗营地留守",
+        "Name": "400009",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Move"
+        },
+        "TargetObjectTag": {
+          "TagName": "World.Camp.Bandit"
+        },
+        "TimeWindowEnd": 1440,
+        "TimeWindowStart": 0,
+        "TriggerType": "TownUnderAttack",
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActionLabel": "返回强盗营地留守",
+        "ConditionObjectTag": {
+          "TagName": ""
+        },
+        "DialogueText": "该回营地了。",
+        "DisplayName": "袭击期间在镇外时返回营地（按日程时段判断）",
+        "Name": "400010",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Move"
+        },
+        "TargetObjectTag": {
+          "TagName": "World.Camp.Bandit"
+        },
+        "TimeWindowEnd": 420,
+        "TimeWindowStart": 1020,
+        "TriggerType": "TownUnderAttack",
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActionLabel": "喝酒",
+        "ConditionObjectTag": {
+          "TagName": ""
+        },
+        "DialogueText": "下雨了就该来喝酒",
+        "DisplayName": "下雨喝酒",
+        "ExtraCondition": "Safe",
+        "ExtraValue": "None",
+        "Name": "400011",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Interact"
+        },
+        "TargetBinding": "None",
+        "TargetObjectTag": {
+          "TagName": "Interact.TavernSeat"
+        },
+        "TimeWindowEnd": 1440,
+        "TimeWindowStart": 0,
+        "TriggerType": "Raining",
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActionLabel": "返回强盗营地留守",
+        "ConditionObjectTag": {
+          "TagName": ""
+        },
+        "DialogueText": "该回营地了。",
+        "DisplayName": "攻城时镇外回营",
+        "ExtraCondition": "OutsideArea",
+        "ExtraValue": "Area.Town",
+        "Name": "400012",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Move"
+        },
+        "TargetBinding": "None",
+        "TargetObjectTag": {
+          "TagName": "World.Camp.Bandit"
+        },
+        "TargetScope": "HomeTown",
+        "TimeWindowEnd": 1440,
+        "TimeWindowStart": 0,
+        "TriggerType": "BanditRaidActive",
+        "bUseOwnerFilter": false
+      }
+    ],
+    "DT_NPCSchedules": [
+      {
+        "ActivityLabel": "铁匠铺睡觉",
+        "EndMinute": 360,
+        "NPCId": "100001",
+        "Name": "300001",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Interact"
+        },
+        "StartMinute": 0,
+        "TargetBinding": "HomeBed",
+        "TargetObjectTag": {
+          "TagName": "Interact.Bed"
+        },
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActivityLabel": "打铁",
+        "EndMinute": 1020,
+        "NPCId": "100001",
+        "Name": "300002",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Interact"
+        },
+        "StartMinute": 360,
+        "TargetBinding": "WorkForge",
+        "TargetObjectTag": {
+          "TagName": "Interact.Forge"
+        },
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActivityLabel": "酒馆喝酒",
+        "Alternatives": [
+          {
+            "ActivityLabel": "小镇散步",
+            "RequiredAbilityTag": {
+              "TagName": "Ability.Patrol"
+            },
+            "TargetBinding": "None",
+            "TargetObjectTag": {
+              "TagName": "World.WalkPoint.Town"
+            },
+            "Weight": 3,
+            "bUseOwnerFilter": false
+          }
+        ],
+        "EndMinute": 1260,
+        "NPCId": "100001",
+        "Name": "300003",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Interact"
+        },
+        "StartMinute": 1020,
+        "TargetObjectTag": {
+          "TagName": "Interact.TavernSeat"
+        },
+        "Weight": 7,
+        "bContinuesPreviousDay": false,
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActivityLabel": "铁匠铺睡觉",
+        "EndMinute": 1440,
+        "NPCId": "100001",
+        "Name": "300004",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Interact"
+        },
+        "StartMinute": 1260,
+        "TargetBinding": "HomeBed",
+        "TargetObjectTag": {
+          "TagName": "Interact.Bed"
+        },
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActivityLabel": "回家睡觉",
+        "EndMinute": 360,
+        "NPCId": "100002",
+        "Name": "300005",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Interact"
+        },
+        "StartMinute": 0,
+        "TargetBinding": "HomeBed",
+        "TargetObjectTag": {
+          "TagName": "Interact.Bed"
+        },
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActivityLabel": "铁匠铺待命整理",
+        "EndMinute": 1260,
+        "NPCId": "100002",
+        "Name": "300006",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Wait"
+        },
+        "StartMinute": 360,
+        "TargetObjectTag": {
+          "TagName": "Interact.BlacksmithStand"
+        },
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActivityLabel": "回家睡觉",
+        "EndMinute": 1440,
+        "NPCId": "100002",
+        "Name": "300007",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Interact"
+        },
+        "StartMinute": 1260,
+        "TargetBinding": "HomeBed",
+        "TargetObjectTag": {
+          "TagName": "Interact.Bed"
+        },
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActivityLabel": "回居民屋A睡觉",
+        "EndMinute": 480,
+        "NPCId": "100003",
+        "Name": "300008",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Interact"
+        },
+        "StartMinute": 0,
+        "TargetBinding": "HomeBed",
+        "TargetObjectTag": {
+          "TagName": "Interact.Bed"
+        },
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActivityLabel": "酒馆喝酒",
+        "EndMinute": 1020,
+        "NPCId": "100003",
+        "Name": "300009",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Interact"
+        },
+        "StartMinute": 480,
+        "TargetObjectTag": {
+          "TagName": "Interact.TavernSeat"
+        },
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActivityLabel": "黄昏散步",
+        "EndMinute": 1260,
+        "NPCId": "100003",
+        "Name": "300010",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Patrol"
+        },
+        "StartMinute": 1020,
+        "TargetObjectTag": {
+          "TagName": "World.WalkPoint.Town"
+        },
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActivityLabel": "回居民屋A睡觉",
+        "EndMinute": 1440,
+        "NPCId": "100003",
+        "Name": "300011",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Interact"
+        },
+        "StartMinute": 1260,
+        "TargetBinding": "HomeBed",
+        "TargetObjectTag": {
+          "TagName": "Interact.Bed"
+        },
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActivityLabel": "回居民屋B睡觉",
+        "EndMinute": 480,
+        "NPCId": "100004",
+        "Name": "300012",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Interact"
+        },
+        "StartMinute": 0,
+        "TargetBinding": "HomeBed",
+        "TargetObjectTag": {
+          "TagName": "Interact.Bed"
+        },
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActivityLabel": "酒馆喝酒",
+        "EndMinute": 1020,
+        "NPCId": "100004",
+        "Name": "300013",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Interact"
+        },
+        "StartMinute": 480,
+        "TargetObjectTag": {
+          "TagName": "Interact.TavernSeat"
+        },
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActivityLabel": "黄昏散步",
+        "EndMinute": 1260,
+        "NPCId": "100004",
+        "Name": "300014",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Patrol"
+        },
+        "StartMinute": 1020,
+        "TargetObjectTag": {
+          "TagName": "World.WalkPoint.Town"
+        },
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActivityLabel": "回居民屋B睡觉",
+        "EndMinute": 1440,
+        "NPCId": "100004",
+        "Name": "300015",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Interact"
+        },
+        "StartMinute": 1260,
+        "TargetBinding": "HomeBed",
+        "TargetObjectTag": {
+          "TagName": "Interact.Bed"
+        },
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActivityLabel": "环镇巡逻",
+        "EndMinute": 1440,
+        "NPCId": "100005",
+        "Name": "300016",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Patrol"
+        },
+        "StartMinute": 0,
+        "TargetObjectTag": {
+          "TagName": "World.PatrolPoint.Town"
+        },
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActivityLabel": "酒馆后屋休息",
+        "EndMinute": 420,
+        "NPCId": "100006",
+        "Name": "300017",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Interact"
+        },
+        "StartMinute": 0,
+        "TargetBinding": "HomeBed",
+        "TargetObjectTag": {
+          "TagName": "Interact.Bed"
+        },
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActivityLabel": "守柜台",
+        "EndMinute": 1320,
+        "NPCId": "100006",
+        "Name": "300018",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Wait"
+        },
+        "StartMinute": 420,
+        "TargetObjectTag": {
+          "TagName": "Interact.TavernCounter"
+        },
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActivityLabel": "酒馆后屋休息",
+        "EndMinute": 1440,
+        "NPCId": "100006",
+        "Name": "300019",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Interact"
+        },
+        "StartMinute": 1320,
+        "TargetBinding": "HomeBed",
+        "TargetObjectTag": {
+          "TagName": "Interact.Bed"
+        },
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActivityLabel": "镇外营地待命",
+        "EndMinute": 1440,
+        "NPCId": "100007",
+        "Name": "300020",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Wait"
+        },
+        "StartMinute": 0,
+        "TargetObjectTag": {
+          "TagName": "World.Camp.Bandit"
+        },
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActivityLabel": "镇外营地待命",
+        "EndMinute": 1440,
+        "NPCId": "100008",
+        "Name": "300021",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Wait"
+        },
+        "StartMinute": 0,
+        "TargetObjectTag": {
+          "TagName": "World.Camp.Bandit"
+        },
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActivityLabel": "在强盗营地休息",
+        "EndMinute": 420,
+        "NPCId": "100009",
+        "Name": "300022",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Wait"
+        },
+        "StartMinute": 0,
+        "TargetObjectTag": {
+          "TagName": "World.Camp.Bandit"
+        },
+        "TargetScope": "HomeTown",
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActivityLabel": "伪装成路人在镇中多个闲逛点之间走动",
+        "EndMinute": 600,
+        "NPCId": "100009",
+        "Name": "300023",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Patrol"
+        },
+        "StartMinute": 420,
+        "TargetObjectTag": {
+          "TagName": "World.WalkPoint.Town"
+        },
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActivityLabel": "在酒馆喝酒打听消息",
+        "EndMinute": 720,
+        "NPCId": "100009",
+        "Name": "300024",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Interact"
+        },
+        "StartMinute": 600,
+        "TargetObjectTag": {
+          "TagName": "Interact.TavernSeat"
+        },
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActivityLabel": "在镇中各处来回闲逛，观察动静",
+        "EndMinute": 900,
+        "NPCId": "100009",
+        "Name": "300025",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Patrol"
+        },
+        "StartMinute": 720,
+        "TargetObjectTag": {
+          "TagName": "World.WalkPoint.Town"
+        },
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActivityLabel": "在酒馆喝酒听人闲聊",
+        "EndMinute": 1020,
+        "NPCId": "100009",
+        "Name": "300026",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Interact"
+        },
+        "StartMinute": 900,
+        "TargetObjectTag": {
+          "TagName": "Interact.TavernSeat"
+        },
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActivityLabel": "傍晚返回强盗营地",
+        "EndMinute": 1080,
+        "NPCId": "100009",
+        "Name": "300027",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Move"
+        },
+        "StartMinute": 1020,
+        "TargetObjectTag": {
+          "TagName": "World.Camp.Bandit"
+        },
+        "TargetScope": "HomeTown",
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActivityLabel": "留守强盗营地",
+        "EndMinute": 1440,
+        "NPCId": "100009",
+        "Name": "300028",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Wait"
+        },
+        "StartMinute": 1080,
+        "TargetObjectTag": {
+          "TagName": "World.Camp.Bandit"
+        },
+        "TargetScope": "HomeTown",
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActivityLabel": "本镇多点巡游",
+        "Alternatives": [],
+        "EndMinute": 720,
+        "NPCId": "100010",
+        "Name": "300029",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Patrol"
+        },
+        "StartMinute": 0,
+        "TargetBinding": "None",
+        "TargetObjectTag": {
+          "TagName": "World.WalkPoint.Town"
+        },
+        "TargetScope": "HomeTown",
+        "Weight": 1,
+        "bContinuesPreviousDay": false,
+        "bOncePerSlot": false,
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActivityLabel": "广场正午报时",
+        "Alternatives": [],
+        "EndMinute": 750,
+        "NPCId": "100010",
+        "Name": "300030",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.AnnounceNoon"
+        },
+        "StartMinute": 720,
+        "TargetBinding": "NoonPlaza",
+        "TargetObjectTag": {
+          "TagName": "World.RaidTarget.Town"
+        },
+        "TargetScope": "Inherit",
+        "Weight": 1,
+        "bContinuesPreviousDay": false,
+        "bOncePerSlot": true,
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActivityLabel": "本镇多点巡游",
+        "Alternatives": [],
+        "EndMinute": 1440,
+        "NPCId": "100010",
+        "Name": "300031",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Patrol"
+        },
+        "StartMinute": 750,
+        "TargetBinding": "None",
+        "TargetObjectTag": {
+          "TagName": "World.WalkPoint.Town"
+        },
+        "TargetScope": "HomeTown",
+        "Weight": 1,
+        "bContinuesPreviousDay": false,
+        "bOncePerSlot": false,
+        "bUseOwnerFilter": false
+      }
+    ]
+  }
+}

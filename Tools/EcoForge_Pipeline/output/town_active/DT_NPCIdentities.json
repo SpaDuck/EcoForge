@@ -1,0 +1,333 @@
+[
+  {
+    "BaseMoveSpeed": 330.0,
+    "DisplayName": "老铁匠·雷恩",
+    "Faction": "Town",
+    "GrantedAbilities": [
+      {
+        "TagName": "Ability.Move"
+      },
+      {
+        "TagName": "Ability.Interact"
+      },
+      {
+        "TagName": "Ability.Wait"
+      },
+      {
+        "TagName": "Ability.Combat"
+      },
+      {
+        "TagName": "Ability.Patrol"
+      }
+    ],
+    "Name": "200001",
+    "Occupation": "铁匠",
+    "OwnerTag": {
+      "TagName": "Owner.Blacksmith"
+    },
+    "SenseRadius": 1500.0,
+    "VisualColor": {
+      "A": 1.0,
+      "B": 0.03560131487502034,
+      "G": 0.1301364766903643,
+      "R": 0.5583403896342679
+    }
+  },
+  {
+    "BaseMoveSpeed": 380.0,
+    "DisplayName": "铁匠学徒·小安",
+    "Faction": "Town",
+    "GrantedAbilities": [
+      {
+        "TagName": "Ability.Move"
+      },
+      {
+        "TagName": "Ability.Interact"
+      },
+      {
+        "TagName": "Ability.Wait"
+      }
+    ],
+    "Name": "200002",
+    "Occupation": "铁匠学徒",
+    "OwnerTag": {
+      "TagName": "Owner.Apprentice"
+    },
+    "SenseRadius": 1250.0,
+    "VisualColor": {
+      "A": 1.0,
+      "B": 0.08865558628577294,
+      "G": 0.4072402119017367,
+      "R": 0.8148465722161012
+    }
+  },
+  {
+    "BaseMoveSpeed": 280.0,
+    "DisplayName": "居民·老陈",
+    "Faction": "Town",
+    "GrantedAbilities": [
+      {
+        "TagName": "Ability.Move"
+      },
+      {
+        "TagName": "Ability.Interact"
+      },
+      {
+        "TagName": "Ability.Wait"
+      },
+      {
+        "TagName": "Ability.Patrol"
+      }
+    ],
+    "Name": "200003",
+    "Occupation": "居民",
+    "OwnerTag": {
+      "TagName": "Owner.ResidentA"
+    },
+    "SenseRadius": 1100.0,
+    "VisualColor": {
+      "A": 1.0,
+      "B": 0.14126329114027164,
+      "G": 0.25415209433082675,
+      "R": 0.12213877222960187
+    }
+  },
+  {
+    "BaseMoveSpeed": 320.0,
+    "DisplayName": "居民·阿花",
+    "Faction": "Town",
+    "GrantedAbilities": [
+      {
+        "TagName": "Ability.Move"
+      },
+      {
+        "TagName": "Ability.Interact"
+      },
+      {
+        "TagName": "Ability.Wait"
+      },
+      {
+        "TagName": "Ability.Patrol"
+      }
+    ],
+    "Name": "200004",
+    "Occupation": "居民",
+    "OwnerTag": {
+      "TagName": "Owner.ResidentB"
+    },
+    "SenseRadius": 1100.0,
+    "VisualColor": {
+      "A": 1.0,
+      "B": 0.3613067797835095,
+      "G": 0.25415209433082675,
+      "R": 0.665387298282272
+    },
+    "VisualPreset": "Farmer_B"
+  },
+  {
+    "BaseMoveSpeed": 430.0,
+    "DisplayName": "镇卫士兵·铁柱",
+    "Faction": "Town",
+    "GrantedAbilities": [
+      {
+        "TagName": "Ability.Move"
+      },
+      {
+        "TagName": "Ability.Interact"
+      },
+      {
+        "TagName": "Ability.Wait"
+      },
+      {
+        "TagName": "Ability.Patrol"
+      },
+      {
+        "TagName": "Ability.Combat"
+      }
+    ],
+    "Name": "200005",
+    "Occupation": "镇卫士兵",
+    "OwnerTag": {
+      "TagName": ""
+    },
+    "SenseRadius": 2400.0,
+    "VisualColor": {
+      "A": 1.0,
+      "B": 0.6104955708078648,
+      "G": 0.19120168274079138,
+      "R": 0.0382043715953465
+    }
+  },
+  {
+    "BaseMoveSpeed": 350.0,
+    "DisplayName": "酒馆老板·老周",
+    "Faction": "Town",
+    "GrantedAbilities": [
+      {
+        "TagName": "Ability.Move"
+      },
+      {
+        "TagName": "Ability.Interact"
+      },
+      {
+        "TagName": "Ability.Wait"
+      },
+      {
+        "TagName": "Ability.ServeCustomer"
+      },
+      {
+        "TagName": "Ability.DoorControl"
+      }
+    ],
+    "Name": "200006",
+    "Occupation": "酒馆老板",
+    "OwnerTag": {
+      "TagName": "Owner.TavernKeeper"
+    },
+    "SenseRadius": 1500.0,
+    "VisualColor": {
+      "A": 1.0,
+      "B": 0.5394794890121072,
+      "G": 0.162029375639111,
+      "R": 0.30946892281750854
+    }
+  },
+  {
+    "BaseMoveSpeed": 450.0,
+    "DisplayName": "强盗头目·疤脸",
+    "Faction": "Bandit",
+    "GrantedAbilities": [
+      {
+        "TagName": "Ability.Move"
+      },
+      {
+        "TagName": "Ability.Interact"
+      },
+      {
+        "TagName": "Ability.Wait"
+      },
+      {
+        "TagName": "Ability.Combat"
+      }
+    ],
+    "Name": "200007",
+    "Occupation": "强盗头目",
+    "OwnerTag": {
+      "TagName": ""
+    },
+    "SenseRadius": 1800.0,
+    "VisualColor": {
+      "A": 1.0,
+      "B": 0.028426039504420793,
+      "G": 0.012983032342173012,
+      "R": 0.31854677812509186
+    }
+  },
+  {
+    "BaseMoveSpeed": 410.0,
+    "DisplayName": "强盗喽啰·黑牙",
+    "Faction": "Bandit",
+    "GrantedAbilities": [
+      {
+        "TagName": "Ability.Move"
+      },
+      {
+        "TagName": "Ability.Interact"
+      },
+      {
+        "TagName": "Ability.Wait"
+      },
+      {
+        "TagName": "Ability.Combat"
+      }
+    ],
+    "Name": "200008",
+    "Occupation": "强盗喽啰",
+    "OwnerTag": {
+      "TagName": ""
+    },
+    "SenseRadius": 1800.0,
+    "VisualColor": {
+      "A": 1.0,
+      "B": 0.05126945837404324,
+      "G": 0.04091519690685319,
+      "R": 0.6104955708078648
+    }
+  },
+  {
+    "BaseMoveSpeed": 300.0,
+    "DisplayName": "灰雀",
+    "Faction": "Bandit",
+    "GrantedAbilities": [
+      {
+        "TagName": "Ability.Move"
+      },
+      {
+        "TagName": "Ability.Interact"
+      },
+      {
+        "TagName": "Ability.Wait"
+      },
+      {
+        "TagName": "Ability.Patrol"
+      },
+      {
+        "Parameters": [
+          {
+            "Key": "TargetFaction",
+            "Value": "Town"
+          }
+        ],
+        "TagName": "Ability.Disguise"
+      }
+    ],
+    "Name": "200009",
+    "Occupation": "强盗探子",
+    "OwnerTag": {
+      "TagName": "Owner.Guest"
+    },
+    "SenseRadius": 1200.0,
+    "VisualColor": {
+      "A": 1.0,
+      "B": 0.1119324278369056,
+      "G": 0.18116424424986022,
+      "R": 0.2195261997292692
+    },
+    "VisualPreset": "Tiefling"
+  },
+  {
+    "BaseMoveSpeed": 300.0,
+    "DisplayName": "阿禾",
+    "Faction": "Town",
+    "GrantedAbilities": [
+      {
+        "TagName": "Ability.Move"
+      },
+      {
+        "TagName": "Ability.Interact"
+      },
+      {
+        "TagName": "Ability.Wait"
+      },
+      {
+        "TagName": "Ability.Patrol"
+      },
+      {
+        "TagName": "Ability.AnnounceNoon"
+      }
+    ],
+    "Name": "200010",
+    "Occupation": "广场报时员",
+    "OwnerTag": {
+      "TagName": "Owner.Guest"
+    },
+    "SenseRadius": 1000.0,
+    "VisualColor": {
+      "A": 1.0,
+      "B": 1.0,
+      "G": 1.0,
+      "R": 1.0
+    },
+    "VisualPreset": "Hiker"
+  }
+]

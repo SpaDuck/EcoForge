@@ -1,0 +1,425 @@
+{
+  "reactions": [
+    {
+      "reactionId": "400001",
+      "displayName": "回屋避险",
+      "triggerType": "TownUnderAttack",
+      "conditionObjectTag": "",
+      "timeWindowStart": 0,
+      "timeWindowEnd": 1440,
+      "requiredAbility": "Ability.Interact",
+      "targetObject": "Interact.Bed",
+      "useOwnerFilter": false,
+      "targetBinding": "HomeBed",
+      "actionLabel": "回屋避险",
+      "dialogueText": "快回屋躲起来！"
+    },
+    {
+      "reactionId": "400002",
+      "displayName": "迎战强盗",
+      "triggerType": "TownUnderAttack",
+      "conditionObjectTag": "",
+      "timeWindowStart": 0,
+      "timeWindowEnd": 1440,
+      "requiredAbility": "Ability.Combat",
+      "targetObject": "World.RaidTarget.Town",
+      "useOwnerFilter": false,
+      "actionLabel": "迎战强盗",
+      "dialogueText": "强盗来了，守住小镇！"
+    },
+    {
+      "reactionId": "400003",
+      "displayName": "躲回酒馆柜台",
+      "triggerType": "TownUnderAttack",
+      "conditionObjectTag": "",
+      "timeWindowStart": 0,
+      "timeWindowEnd": 1440,
+      "requiredAbility": "Ability.Interact",
+      "targetObject": "Interact.TavernCounter",
+      "useOwnerFilter": false,
+      "actionLabel": "躲回酒馆柜台",
+      "dialogueText": "大家别慌，关紧门！"
+    },
+    {
+      "reactionId": "400004",
+      "displayName": "接手打铁",
+      "triggerType": "ObjectVacant",
+      "conditionObjectTag": "Interact.Forge",
+      "timeWindowStart": 360,
+      "timeWindowEnd": 1260,
+      "requiredAbility": "Ability.Interact",
+      "targetObject": "Interact.Forge",
+      "useOwnerFilter": false,
+      "actionLabel": "接手打铁",
+      "dialogueText": "师父去喝酒了，我来继续打铁！"
+    },
+    {
+      "reactionId": "400005",
+      "displayName": "开门迎客",
+      "triggerType": "DoorNeedsOpen",
+      "conditionObjectTag": "Interact.TavernDoor",
+      "timeWindowStart": 420,
+      "timeWindowEnd": 1320,
+      "requiredAbility": "Ability.DoorControl",
+      "targetObject": "Interact.TavernDoor",
+      "useOwnerFilter": false,
+      "actionLabel": "开门迎客",
+      "dialogueText": "早安！酒馆开门迎客！"
+    },
+    {
+      "reactionId": "400006",
+      "displayName": "关闭大门",
+      "triggerType": "DoorNeedsClose",
+      "conditionObjectTag": "Interact.TavernDoor",
+      "timeWindowStart": 1320,
+      "timeWindowEnd": 420,
+      "requiredAbility": "Ability.DoorControl",
+      "targetObject": "Interact.TavernDoor",
+      "useOwnerFilter": false,
+      "actionLabel": "关闭大门",
+      "dialogueText": "打烊了，锁好大门！"
+    },
+    {
+      "reactionId": "400007",
+      "displayName": "收钱倒酒",
+      "triggerType": "GuestNeedsService",
+      "conditionObjectTag": "Interact.TavernSeat",
+      "timeWindowStart": 420,
+      "timeWindowEnd": 1320,
+      "requiredAbility": "Ability.ServeCustomer",
+      "targetObject": "Interact.TavernSeat",
+      "useOwnerFilter": false,
+      "actionLabel": "收钱倒酒",
+      "dialogueText": "收您2枚铜币，麦酒满上！"
+    },
+    {
+      "reactionId": "400008",
+      "displayName": "进攻小镇",
+      "triggerType": "BanditRaidActive",
+      "conditionObjectTag": "",
+      "timeWindowStart": 0,
+      "timeWindowEnd": 1440,
+      "requiredAbility": "Ability.Combat",
+      "targetObject": "World.RaidTarget.Town",
+      "useOwnerFilter": false,
+      "actionLabel": "进攻小镇",
+      "dialogueText": "弟兄们，冲进镇子！"
+    }
+  ],
+  "npcs": [
+    {
+      "npcId": "100001",
+      "draft": {
+        "displayName": "老铁匠·雷恩",
+        "occupation": "铁匠",
+        "faction": "Town",
+        "baseMoveSpeed": 330,
+        "senseRadius": 1500,
+        "visualPreset": "Barbarian",
+        "visualColorHex": "#C56535",
+        "ownerTag": "Owner.Blacksmith",
+        "specialAbilities": [
+          "Ability.Combat"
+        ],
+        "schedule": [
+          {
+            "start": 360,
+            "end": 1020,
+            "requiredAbility": "Ability.Interact",
+            "targetObject": "Interact.Forge",
+            "useOwnerFilter": false,
+            "targetBinding": "WorkForge",
+            "activityLabel": "打铁"
+          },
+          {
+            "start": 1020,
+            "end": 1260,
+            "requiredAbility": "Ability.Interact",
+            "targetObject": "Interact.TavernSeat",
+            "useOwnerFilter": false,
+            "activityLabel": "酒馆喝酒"
+          },
+          {
+            "start": 1260,
+            "end": 360,
+            "requiredAbility": "Ability.Interact",
+            "targetObject": "Interact.Bed",
+            "useOwnerFilter": false,
+            "targetBinding": "HomeBed",
+            "activityLabel": "铁匠铺睡觉"
+          }
+        ],
+        "reactionIds": [
+          "400002"
+        ],
+        "customReactions": []
+      }
+    },
+    {
+      "npcId": "100002",
+      "draft": {
+        "displayName": "铁匠学徒·小安",
+        "occupation": "铁匠学徒",
+        "faction": "Town",
+        "baseMoveSpeed": 380,
+        "senseRadius": 1250,
+        "visualPreset": "Rogue",
+        "visualColorHex": "#E9AB54",
+        "ownerTag": "Owner.Apprentice",
+        "specialAbilities": [],
+        "schedule": [
+          {
+            "start": 360,
+            "end": 1260,
+            "requiredAbility": "Ability.Wait",
+            "targetObject": "Interact.BlacksmithStand",
+            "useOwnerFilter": false,
+            "activityLabel": "铁匠铺待命整理"
+          },
+          {
+            "start": 1260,
+            "end": 360,
+            "requiredAbility": "Ability.Interact",
+            "targetObject": "Interact.Bed",
+            "useOwnerFilter": false,
+            "targetBinding": "HomeBed",
+            "activityLabel": "回家睡觉"
+          }
+        ],
+        "reactionIds": [
+          "400001",
+          "400004"
+        ],
+        "customReactions": []
+      }
+    },
+    {
+      "npcId": "100003",
+      "draft": {
+        "displayName": "居民·老陈",
+        "occupation": "居民",
+        "faction": "Town",
+        "baseMoveSpeed": 280,
+        "senseRadius": 1100,
+        "visualPreset": "Rogue_Hooded",
+        "visualColorHex": "#628A69",
+        "ownerTag": "Owner.ResidentA",
+        "specialAbilities": [
+          "Ability.Patrol"
+        ],
+        "schedule": [
+          {
+            "start": 480,
+            "end": 1020,
+            "requiredAbility": "Ability.Interact",
+            "targetObject": "Interact.TavernSeat",
+            "useOwnerFilter": false,
+            "activityLabel": "酒馆喝酒"
+          },
+          {
+            "start": 1020,
+            "end": 1260,
+            "requiredAbility": "Ability.Patrol",
+            "targetObject": "World.WalkPoint.Town",
+            "useOwnerFilter": false,
+            "activityLabel": "黄昏散步"
+          },
+          {
+            "start": 1260,
+            "end": 480,
+            "requiredAbility": "Ability.Interact",
+            "targetObject": "Interact.Bed",
+            "useOwnerFilter": false,
+            "targetBinding": "HomeBed",
+            "activityLabel": "回居民屋A睡觉"
+          }
+        ],
+        "reactionIds": [
+          "400001"
+        ],
+        "customReactions": []
+      }
+    },
+    {
+      "npcId": "100004",
+      "draft": {
+        "displayName": "居民·阿花",
+        "occupation": "居民",
+        "faction": "Town",
+        "baseMoveSpeed": 320,
+        "senseRadius": 1100,
+        "visualPreset": "Quinn",
+        "visualColorHex": "#D58AA2",
+        "ownerTag": "Owner.ResidentB",
+        "specialAbilities": [
+          "Ability.Patrol"
+        ],
+        "schedule": [
+          {
+            "start": 480,
+            "end": 1020,
+            "requiredAbility": "Ability.Interact",
+            "targetObject": "Interact.TavernSeat",
+            "useOwnerFilter": false,
+            "activityLabel": "酒馆喝酒"
+          },
+          {
+            "start": 1020,
+            "end": 1260,
+            "requiredAbility": "Ability.Patrol",
+            "targetObject": "World.WalkPoint.Town",
+            "useOwnerFilter": false,
+            "activityLabel": "黄昏散步"
+          },
+          {
+            "start": 1260,
+            "end": 480,
+            "requiredAbility": "Ability.Interact",
+            "targetObject": "Interact.Bed",
+            "useOwnerFilter": false,
+            "targetBinding": "HomeBed",
+            "activityLabel": "回居民屋B睡觉"
+          }
+        ],
+        "reactionIds": [
+          "400001"
+        ],
+        "customReactions": []
+      }
+    },
+    {
+      "npcId": "100005",
+      "draft": {
+        "displayName": "镇卫士兵·铁柱",
+        "occupation": "镇卫士兵",
+        "faction": "Town",
+        "baseMoveSpeed": 430,
+        "senseRadius": 2400,
+        "visualPreset": "Knight",
+        "visualColorHex": "#3779CD",
+        "ownerTag": "",
+        "specialAbilities": [
+          "Ability.Patrol",
+          "Ability.Combat"
+        ],
+        "schedule": [
+          {
+            "start": 0,
+            "end": 1440,
+            "requiredAbility": "Ability.Patrol",
+            "targetObject": "World.PatrolPoint.Town",
+            "useOwnerFilter": false,
+            "activityLabel": "环镇巡逻"
+          }
+        ],
+        "reactionIds": [
+          "400002"
+        ],
+        "customReactions": []
+      }
+    },
+    {
+      "npcId": "100006",
+      "draft": {
+        "displayName": "酒馆老板·老周",
+        "occupation": "酒馆老板",
+        "faction": "Town",
+        "baseMoveSpeed": 350,
+        "senseRadius": 1500,
+        "visualPreset": "Mage",
+        "visualColorHex": "#9770C2",
+        "ownerTag": "Owner.TavernKeeper",
+        "specialAbilities": [
+          "Ability.ServeCustomer",
+          "Ability.DoorControl"
+        ],
+        "schedule": [
+          {
+            "start": 420,
+            "end": 1320,
+            "requiredAbility": "Ability.Wait",
+            "targetObject": "Interact.TavernCounter",
+            "useOwnerFilter": false,
+            "activityLabel": "守柜台"
+          },
+          {
+            "start": 1320,
+            "end": 420,
+            "requiredAbility": "Ability.Interact",
+            "targetObject": "Interact.Bed",
+            "useOwnerFilter": false,
+            "targetBinding": "HomeBed",
+            "activityLabel": "酒馆后屋休息"
+          }
+        ],
+        "reactionIds": [
+          "400003",
+          "400005",
+          "400006",
+          "400007"
+        ],
+        "customReactions": []
+      }
+    },
+    {
+      "npcId": "100007",
+      "draft": {
+        "displayName": "强盗头目·疤脸",
+        "occupation": "强盗头目",
+        "faction": "Bandit",
+        "baseMoveSpeed": 450,
+        "senseRadius": 1800,
+        "visualPreset": "Skeleton_Warrior",
+        "visualColorHex": "#991E2F",
+        "ownerTag": "",
+        "specialAbilities": [
+          "Ability.Combat"
+        ],
+        "schedule": [
+          {
+            "start": 0,
+            "end": 1440,
+            "requiredAbility": "Ability.Wait",
+            "targetObject": "World.Camp.Bandit",
+            "useOwnerFilter": false,
+            "activityLabel": "镇外营地待命"
+          }
+        ],
+        "reactionIds": [
+          "400008"
+        ],
+        "customReactions": []
+      }
+    },
+    {
+      "npcId": "100008",
+      "draft": {
+        "displayName": "强盗喽啰·黑牙",
+        "occupation": "强盗喽啰",
+        "faction": "Bandit",
+        "baseMoveSpeed": 410,
+        "senseRadius": 1800,
+        "visualPreset": "Skeleton_Rogue",
+        "visualColorHex": "#CD3940",
+        "ownerTag": "",
+        "specialAbilities": [
+          "Ability.Combat"
+        ],
+        "schedule": [
+          {
+            "start": 0,
+            "end": 1440,
+            "requiredAbility": "Ability.Wait",
+            "targetObject": "World.Camp.Bandit",
+            "useOwnerFilter": false,
+            "activityLabel": "镇外营地待命"
+          }
+        ],
+        "reactionIds": [
+          "400008"
+        ],
+        "customReactions": []
+      }
+    }
+  ]
+}

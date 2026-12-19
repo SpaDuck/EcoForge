@@ -1,0 +1,241 @@
+[
+  {
+    "BaseScheduleTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCSchedules.DT_NPCSchedules",
+    "DisplayName": "老铁匠·雷恩",
+    "IdentityRowId": "200001",
+    "IdentityTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCIdentities.DT_NPCIdentities",
+    "Name": "100001",
+    "ReactionLibraryTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCReactions.DT_NPCReactions",
+    "ReactionRowIds": [
+      "400002",
+      "400011"
+    ],
+    "Reactions": [
+      {
+        "ReactionId": "400002",
+        "bEnabled": true
+      },
+      {
+        "ReactionId": "400011",
+        "bEnabled": true
+      }
+    ],
+    "ScheduleRowIds": [
+      "300001",
+      "300002",
+      "300003",
+      "300004"
+    ]
+  },
+  {
+    "BaseScheduleTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCSchedules.DT_NPCSchedules",
+    "DisplayName": "铁匠学徒·小安",
+    "IdentityRowId": "200002",
+    "IdentityTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCIdentities.DT_NPCIdentities",
+    "Name": "100002",
+    "ReactionLibraryTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCReactions.DT_NPCReactions",
+    "ReactionRowIds": [
+      "400001",
+      "400004"
+    ],
+    "Reactions": [
+      {
+        "ReactionId": "400001",
+        "bEnabled": true
+      },
+      {
+        "ReactionId": "400004",
+        "bEnabled": true
+      }
+    ],
+    "ScheduleRowIds": [
+      "300005",
+      "300006",
+      "300007"
+    ]
+  },
+  {
+    "BaseScheduleTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCSchedules.DT_NPCSchedules",
+    "DisplayName": "居民·老陈",
+    "IdentityRowId": "200003",
+    "IdentityTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCIdentities.DT_NPCIdentities",
+    "Name": "100003",
+    "ReactionLibraryTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCReactions.DT_NPCReactions",
+    "ReactionRowIds": [
+      "400001"
+    ],
+    "Reactions": [
+      {
+        "ReactionId": "400001",
+        "bEnabled": true
+      }
+    ],
+    "ScheduleRowIds": [
+      "300008",
+      "300009",
+      "300010",
+      "300011"
+    ]
+  },
+  {
+    "BaseScheduleTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCSchedules.DT_NPCSchedules",
+    "DisplayName": "居民·阿花",
+    "IdentityRowId": "200004",
+    "IdentityTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCIdentities.DT_NPCIdentities",
+    "Name": "100004",
+    "ReactionLibraryTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCReactions.DT_NPCReactions",
+    "ReactionRowIds": [
+      "400001"
+    ],
+    "Reactions": [
+      {
+        "ReactionId": "400001",
+        "bEnabled": true
+      }
+    ],
+    "ScheduleRowIds": [
+      "300012",
+      "300013",
+      "300014",
+      "300015"
+    ]
+  },
+  {
+    "BaseScheduleTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCSchedules.DT_NPCSchedules",
+    "DisplayName": "镇卫士兵·铁柱",
+    "IdentityRowId": "200005",
+    "IdentityTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCIdentities.DT_NPCIdentities",
+    "Name": "100005",
+    "ReactionLibraryTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCReactions.DT_NPCReactions",
+    "ReactionRowIds": [
+      "400002"
+    ],
+    "Reactions": [
+      {
+        "ReactionId": "400002",
+        "bEnabled": true
+      }
+    ],
+    "ScheduleRowIds": [
+      "300016"
+    ]
+  },
+  {
+    "BaseScheduleTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCSchedules.DT_NPCSchedules",
+    "DisplayName": "酒馆老板·老周",
+    "IdentityRowId": "200006",
+    "IdentityTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCIdentities.DT_NPCIdentities",
+    "Name": "100006",
+    "ReactionLibraryTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCReactions.DT_NPCReactions",
+    "ReactionRowIds": [
+      "400003",
+      "400005",
+      "400006",
+      "400007"
+    ],
+    "Reactions": [
+      {
+        "ReactionId": "400003",
+        "bEnabled": true
+      },
+      {
+        "ReactionId": "400005",
+        "bEnabled": true
+      },
+      {
+        "ReactionId": "400006",
+        "bEnabled": true
+      },
+      {
+        "ReactionId": "400007",
+        "bEnabled": true
+      }
+    ],
+    "ScheduleRowIds": [
+      "300017",
+      "300018",
+      "300019"
+    ]
+  },
+  {
+    "BaseScheduleTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCSchedules.DT_NPCSchedules",
+    "DisplayName": "强盗头目·疤脸",
+    "IdentityRowId": "200007",
+    "IdentityTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCIdentities.DT_NPCIdentities",
+    "Name": "100007",
+    "ReactionLibraryTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCReactions.DT_NPCReactions",
+    "ReactionRowIds": [
+      "400008"
+    ],
+    "Reactions": [
+      {
+        "ReactionId": "400008",
+        "bEnabled": true
+      }
+    ],
+    "ScheduleRowIds": [
+      "300020"
+    ]
+  },
+  {
+    "BaseScheduleTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCSchedules.DT_NPCSchedules",
+    "DisplayName": "强盗喽啰·黑牙",
+    "IdentityRowId": "200008",
+    "IdentityTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCIdentities.DT_NPCIdentities",
+    "Name": "100008",
+    "ReactionLibraryTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCReactions.DT_NPCReactions",
+    "ReactionRowIds": [
+      "400008"
+    ],
+    "Reactions": [
+      {
+        "ReactionId": "400008",
+        "bEnabled": true
+      }
+    ],
+    "ScheduleRowIds": [
+      "300021"
+    ]
+  },
+  {
+    "BaseScheduleTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCSchedules.DT_NPCSchedules",
+    "DisplayName": "灰雀",
+    "IdentityRowId": "200009",
+    "IdentityTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCIdentities.DT_NPCIdentities",
+    "Name": "100009",
+    "ReactionLibraryTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCReactions.DT_NPCReactions",
+    "ReactionRowIds": [
+      "400012"
+    ],
+    "Reactions": [
+      {
+        "ReactionId": "400012",
+        "bEnabled": true
+      }
+    ],
+    "ScheduleRowIds": [
+      "300022",
+      "300023",
+      "300024",
+      "300025",
+      "300026",
+      "300027",
+      "300028"
+    ]
+  },
+  {
+    "BaseScheduleTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCSchedules.DT_NPCSchedules",
+    "DisplayName": "阿禾",
+    "IdentityRowId": "200010",
+    "IdentityTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCIdentities.DT_NPCIdentities",
+    "Name": "100010",
+    "ReactionLibraryTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCReactions.DT_NPCReactions",
+    "ReactionRowIds": [],
+    "Reactions": [],
+    "ScheduleRowIds": [
+      "300029",
+      "300030",
+      "300031"
+    ]
+  }
+]

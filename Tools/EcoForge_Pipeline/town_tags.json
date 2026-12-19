@@ -1,0 +1,13 @@
+{
+  "area_tags": ["Area.Town", "Area.Town.Tavern", "Area.Town.Smithy", "Area.BanditCamp", "Area.Indoor"],
+  "state_tags": ["State.Stunned", "State.Dead", "State.Disarmed", "State.Seated", "State.InCombat"],
+  "object_tags": [
+    "Interact.Forge", "Interact.BlacksmithStand", "Interact.TavernSeat",
+    "Interact.TavernCounter", "Interact.TavernDoor", "Interact.Bed",
+    "World.PatrolPoint.Town", "World.WalkPoint.Town", "World.Camp.Bandit", "World.RaidTarget.Town"
+  ],
+  "owner_tags": [
+    "Owner.Blacksmith", "Owner.Apprentice", "Owner.ResidentA",
+    "Owner.ResidentB", "Owner.TavernKeeper", "Owner.Guest"
+  ]
+}

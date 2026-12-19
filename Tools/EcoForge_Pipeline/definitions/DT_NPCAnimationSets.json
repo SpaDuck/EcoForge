@@ -1,0 +1,35 @@
+[
+	{
+		"Name": "Local",
+		"Idle": "Unarmed_Idle",
+		"Walk": "Walking_A",
+		"Run": "Running_A",
+		"Action": "1H_Melee_Attack_Chop",
+		"Interact": "Interact",
+		"Sit": "Sit_Chair_Idle",
+		"Sleep": "Lie_Idle",
+		"Work": "1H_Melee_Attack_Chop"
+	},
+	{
+		"Name": "Medium",
+		"Idle": "/Game/EcoForge/Models/Characters/SharedAnimations/Rig_Medium/Rig_Medium_General/Idle_A.Idle_A",
+		"Walk": "/Game/EcoForge/Models/Characters/SharedAnimations/Rig_Medium/Rig_Medium_MovementBasic/Walking_A.Walking_A",
+		"Run": "/Game/EcoForge/Models/Characters/SharedAnimations/Rig_Medium/Rig_Medium_MovementBasic/Running_A.Running_A",
+		"Action": "/Game/EcoForge/Models/Characters/SharedAnimations/Rig_Medium/Rig_Medium_CombatMelee/Melee_1H_Attack_Chop.Melee_1H_Attack_Chop",
+		"Interact": "/Game/EcoForge/Models/Characters/SharedAnimations/Rig_Medium/Rig_Medium_General/Interact.Interact",
+		"Sit": "/Game/EcoForge/Models/Characters/SharedAnimations/Rig_Medium/Rig_Medium_Simulation/Sit_Chair_Idle.Sit_Chair_Idle",
+		"Sleep": "/Game/EcoForge/Models/Characters/SharedAnimations/Rig_Medium/Rig_Medium_Simulation/Lie_Idle.Lie_Idle",
+		"Work": "/Game/EcoForge/Models/Characters/SharedAnimations/Rig_Medium/Rig_Medium_Tools/Hammering.Hammering"
+	},
+	{
+		"Name": "Large",
+		"Idle": "/Game/EcoForge/Models/Characters/SharedAnimations/Rig_Large/Rig_Large_Town/Idle_A.Idle_A",
+		"Walk": "/Game/EcoForge/Models/Characters/SharedAnimations/Rig_Large/Rig_Large_Town/Walking_A.Walking_A",
+		"Run": "/Game/EcoForge/Models/Characters/SharedAnimations/Rig_Large/Rig_Large_Town/Running_A.Running_A",
+		"Action": "/Game/EcoForge/Models/Characters/SharedAnimations/Rig_Large/Rig_Large_Town/Melee_1H_Slash.Melee_1H_Slash",
+		"Interact": "/Game/EcoForge/Models/Characters/SharedAnimations/Rig_Large/Rig_Large_Town/Interact.Interact",
+		"Sit": "/Game/EcoForge/Models/Characters/SharedAnimations/Rig_Large/Rig_Large_Town/Sit_Chair_Idle.Sit_Chair_Idle",
+		"Sleep": "/Game/EcoForge/Models/Characters/SharedAnimations/Rig_Large/Rig_Large_Town/Lie_Idle.Lie_Idle",
+		"Work": "/Game/EcoForge/Models/Characters/SharedAnimations/Rig_Large/Rig_Large_Town/Hammering.Hammering"
+	}
+]

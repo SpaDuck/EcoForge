@@ -1,0 +1,370 @@
+[
+	{
+		"Name": "Move",
+		"AbilityTag":
+		{
+			"TagName": "Ability.Move"
+		},
+		"DisplayName": "",
+		"Description": "",
+		"AbilityClass": "/Script/EcoForge.NPCAbility_Move",
+		"bDefaultGranted": true,
+		"bPassive": false,
+		"GrantParameters": [],
+		"DefaultTargetScope": "Inherit",
+		"RequiredFunctions": [
+			"Move"
+		],
+		"ActivationFunctions": [],
+		"Steps": []
+	},
+	{
+		"Name": "Interact",
+		"AbilityTag":
+		{
+			"TagName": "Ability.Interact"
+		},
+		"DisplayName": "",
+		"Description": "",
+		"AbilityClass": "/Script/EcoForge.NPCAbility_Interact",
+		"bDefaultGranted": true,
+		"bPassive": false,
+		"GrantParameters": [],
+		"DefaultTargetScope": "Inherit",
+		"RequiredFunctions": [
+			"Interact"
+		],
+		"ActivationFunctions": [],
+		"Steps": []
+	},
+	{
+		"Name": "Wait",
+		"AbilityTag":
+		{
+			"TagName": "Ability.Wait"
+		},
+		"DisplayName": "",
+		"Description": "",
+		"AbilityClass": "/Script/EcoForge.NPCAbility_Wait",
+		"bDefaultGranted": true,
+		"bPassive": false,
+		"GrantParameters": [],
+		"DefaultTargetScope": "Inherit",
+		"RequiredFunctions": [
+			"Wait"
+		],
+		"ActivationFunctions": [],
+		"Steps": []
+	},
+	{
+		"Name": "Combat",
+		"AbilityTag":
+		{
+			"TagName": "Ability.Combat"
+		},
+		"DisplayName": "",
+		"Description": "",
+		"AbilityClass": "/Script/EcoForge.NPCAbility_Combat",
+		"bDefaultGranted": false,
+		"bPassive": false,
+		"GrantParameters": [],
+		"DefaultTargetScope": "Inherit",
+		"RequiredFunctions": [
+			"Weapon"
+		],
+		"ActivationFunctions": [],
+		"Steps": []
+	},
+	{
+		"Name": "Patrol",
+		"AbilityTag":
+		{
+			"TagName": "Ability.Patrol"
+		},
+		"DisplayName": "",
+		"Description": "",
+		"AbilityClass": "/Script/EcoForge.NPCAbility_Program",
+		"bDefaultGranted": false,
+		"bPassive": false,
+		"GrantParameters": [],
+		"DefaultTargetScope": "Inherit",
+		"RequiredFunctions": [
+			"Query",
+			"Move",
+			"Time",
+			"Flow"
+		],
+		"ActivationFunctions": [
+			"Move"
+		],
+		"Steps": [
+			{
+				"Op": "PatrolPoint",
+				"Arg": "",
+				"Seconds": 0,
+				"OnFailure": 0,
+				"Limit": 0
+			},
+			{
+				"Op": "MoveTo",
+				"Arg": "",
+				"Seconds": 30,
+				"OnFailure": 0,
+				"Limit": 0
+			},
+			{
+				"Op": "Wait",
+				"Arg": "",
+				"Seconds": 0.45000000000000001,
+				"OnFailure": 0,
+				"Limit": 0
+			},
+			{
+				"Op": "Loop",
+				"Arg": "1",
+				"Seconds": 0,
+				"OnFailure": 0,
+				"Limit": 256
+			}
+		]
+	},
+	{
+		"Name": "ServeCustomer",
+		"AbilityTag":
+		{
+			"TagName": "Ability.ServeCustomer"
+		},
+		"DisplayName": "",
+		"Description": "",
+		"AbilityClass": "/Script/EcoForge.NPCAbility_Program",
+		"bDefaultGranted": false,
+		"bPassive": false,
+		"GrantParameters": [],
+		"DefaultTargetScope": "Inherit",
+		"RequiredFunctions": [
+			"Query",
+			"Move",
+			"Pose",
+			"Time",
+			"Interact",
+			"Speech"
+		],
+		"ActivationFunctions": [
+			"Interact"
+		],
+		"Steps": [
+			{
+				"Op": "NextGuest",
+				"Arg": "",
+				"Seconds": 0,
+				"OnFailure": 0,
+				"Limit": 0
+			},
+			{
+				"Op": "MoveTo",
+				"Arg": "",
+				"Seconds": 30,
+				"OnFailure": 0,
+				"Limit": 0
+			},
+			{
+				"Op": "FaceTarget",
+				"Arg": "",
+				"Seconds": 0,
+				"OnFailure": 0,
+				"Limit": 0
+			},
+			{
+				"Op": "PlayAnimation",
+				"Arg": "Interact",
+				"Seconds": 0,
+				"OnFailure": 0,
+				"Limit": 0
+			},
+			{
+				"Op": "Wait",
+				"Arg": "",
+				"Seconds": 1.5,
+				"OnFailure": 0,
+				"Limit": 0
+			},
+			{
+				"Op": "Serve",
+				"Arg": "",
+				"Seconds": 0,
+				"OnFailure": 0,
+				"Limit": 0
+			},
+			{
+				"Op": "Say",
+				"Arg": "",
+				"Seconds": 0,
+				"OnFailure": 0,
+				"Limit": 0
+			}
+		]
+	},
+	{
+		"Name": "DoorControl",
+		"AbilityTag":
+		{
+			"TagName": "Ability.DoorControl"
+		},
+		"DisplayName": "",
+		"Description": "",
+		"AbilityClass": "/Script/EcoForge.NPCAbility_DoorControl",
+		"bDefaultGranted": false,
+		"bPassive": false,
+		"GrantParameters": [],
+		"DefaultTargetScope": "Inherit",
+		"RequiredFunctions": [
+			"Interact"
+		],
+		"ActivationFunctions": [],
+		"Steps": []
+	},
+	{
+		"Name": "ReturnHomeAndSleep",
+		"AbilityTag":
+		{
+			"TagName": "Ability.GoHomeAndSleep"
+		},
+		"DisplayName": "",
+		"Description": "",
+		"AbilityClass": "/Script/EcoForge.NPCAbility_Program",
+		"bDefaultGranted": false,
+		"bPassive": false,
+		"GrantParameters": [],
+		"DefaultTargetScope": "Inherit",
+		"RequiredFunctions": [
+			"Query",
+			"Move",
+			"Pose",
+			"Time",
+			"Flow"
+		],
+		"ActivationFunctions": [],
+		"Steps": [
+			{
+				"Op": "GetBinding",
+				"Arg": "Bed",
+				"Seconds": 0,
+				"OnFailure": 0,
+				"Limit": 0
+			},
+			{
+				"Op": "MoveTo",
+				"Arg": "",
+				"Seconds": 30,
+				"OnFailure": 0,
+				"Limit": 2
+			},
+			{
+				"Op": "StopMove",
+				"Arg": "",
+				"Seconds": 0,
+				"OnFailure": 0,
+				"Limit": 0
+			},
+			{
+				"Op": "PlayAnimation",
+				"Arg": "Sleep",
+				"Seconds": 0,
+				"OnFailure": 0,
+				"Limit": 0
+			},
+			{
+				"Op": "Wait",
+				"Arg": "",
+				"Seconds": 60,
+				"OnFailure": 0,
+				"Limit": 0
+			},
+			{
+				"Op": "End",
+				"Arg": "",
+				"Seconds": 0,
+				"OnFailure": 0,
+				"Limit": 0
+			}
+		]
+	},
+	{
+		"Name": "Disguise",
+		"AbilityTag":
+		{
+			"TagName": "Ability.Disguise"
+		},
+		"DisplayName": "",
+		"Description": "",
+		"AbilityClass": "/Script/EcoForge.NPCAbility_Disguise",
+		"bDefaultGranted": false,
+		"bPassive": true,
+		"GrantParameters": [
+			{
+				"Key": "TargetFaction",
+				"Label": "伪装阵营",
+				"Type": "Enum",
+				"Options": [
+					"Town",
+					"Bandit"
+				]
+			}
+		],
+		"DefaultTargetScope": "Inherit",
+		"RequiredFunctions": [],
+		"ActivationFunctions": [],
+		"Steps": []
+	},
+	{
+		"Name": "AnnounceNoon",
+		"AbilityTag":
+		{
+			"TagName": "Ability.AnnounceNoon"
+		},
+		"DisplayName": "广场报时",
+		"Description": "前往日程指定的位置，抵达后用气泡报时并挥手一次。需兼容挥手动画。",
+		"AbilityClass": "/Script/EcoForge.NPCAbility_Program",
+		"bDefaultGranted": false,
+		"bPassive": false,
+		"GrantParameters": [],
+		"DefaultTargetScope": "Inherit",
+		"RequiredFunctions": [
+			"Move",
+			"Speech",
+			"Pose",
+			"Flow"
+		],
+		"ActivationFunctions": [],
+		"Steps": [
+			{
+				"Op": "MoveTo",
+				"Arg": "",
+				"Seconds": 30,
+				"OnFailure": 0,
+				"Limit": 0
+			},
+			{
+				"Op": "Say",
+				"Arg": "正午到了！",
+				"Seconds": 0,
+				"OnFailure": 0,
+				"Limit": 0
+			},
+			{
+				"Op": "PlayEmote",
+				"Arg": "Wave",
+				"Seconds": 0,
+				"OnFailure": 0,
+				"Limit": 0
+			},
+			{
+				"Op": "End",
+				"Arg": "",
+				"Seconds": 0,
+				"OnFailure": 0,
+				"Limit": 0
+			}
+		]
+	}
+]

@@ -1,0 +1,238 @@
+[
+  {
+    "ActionLabel": "回屋避险",
+    "ConditionObjectTag": {
+      "TagName": ""
+    },
+    "DialogueText": "快回屋躲起来！",
+    "DisplayName": "回屋避险",
+    "Name": "400001",
+    "RequiredAbilityTag": {
+      "TagName": "Ability.Interact"
+    },
+    "TargetBinding": "HomeBed",
+    "TargetObjectTag": {
+      "TagName": "Interact.Bed"
+    },
+    "TimeWindowEnd": 1440,
+    "TimeWindowStart": 0,
+    "TriggerType": "TownUnderAttack",
+    "bUseOwnerFilter": false
+  },
+  {
+    "ActionLabel": "迎战强盗",
+    "ConditionObjectTag": {
+      "TagName": ""
+    },
+    "DialogueText": "强盗来了，守住小镇！",
+    "DisplayName": "迎战强盗",
+    "Name": "400002",
+    "RequiredAbilityTag": {
+      "TagName": "Ability.Combat"
+    },
+    "TargetObjectTag": {
+      "TagName": "World.RaidTarget.Town"
+    },
+    "TimeWindowEnd": 1440,
+    "TimeWindowStart": 0,
+    "TriggerType": "TownUnderAttack",
+    "bUseOwnerFilter": false
+  },
+  {
+    "ActionLabel": "躲回酒馆柜台",
+    "ConditionObjectTag": {
+      "TagName": ""
+    },
+    "DialogueText": "大家别慌，关紧门！",
+    "DisplayName": "躲回酒馆柜台",
+    "Name": "400003",
+    "RequiredAbilityTag": {
+      "TagName": "Ability.Interact"
+    },
+    "TargetObjectTag": {
+      "TagName": "Interact.TavernCounter"
+    },
+    "TimeWindowEnd": 1440,
+    "TimeWindowStart": 0,
+    "TriggerType": "TownUnderAttack",
+    "bUseOwnerFilter": false
+  },
+  {
+    "ActionLabel": "接手打铁",
+    "ConditionObjectTag": {
+      "TagName": "Interact.Forge"
+    },
+    "DialogueText": "师父去喝酒了，我来继续打铁！",
+    "DisplayName": "接手打铁",
+    "Name": "400004",
+    "RequiredAbilityTag": {
+      "TagName": "Ability.Interact"
+    },
+    "TargetObjectTag": {
+      "TagName": "Interact.Forge"
+    },
+    "TimeWindowEnd": 1260,
+    "TimeWindowStart": 360,
+    "TriggerType": "ObjectVacant",
+    "bUseOwnerFilter": false
+  },
+  {
+    "ActionLabel": "开门迎客",
+    "ConditionObjectTag": {
+      "TagName": "Interact.TavernDoor"
+    },
+    "DialogueText": "早安！酒馆开门迎客！",
+    "DisplayName": "开门迎客",
+    "Name": "400005",
+    "RequiredAbilityTag": {
+      "TagName": "Ability.DoorControl"
+    },
+    "TargetObjectTag": {
+      "TagName": "Interact.TavernDoor"
+    },
+    "TimeWindowEnd": 1320,
+    "TimeWindowStart": 420,
+    "TriggerType": "DoorNeedsOpen",
+    "bUseOwnerFilter": false
+  },
+  {
+    "ActionLabel": "关闭大门",
+    "ConditionObjectTag": {
+      "TagName": "Interact.TavernDoor"
+    },
+    "DialogueText": "打烊了，锁好大门！",
+    "DisplayName": "关闭大门",
+    "Name": "400006",
+    "RequiredAbilityTag": {
+      "TagName": "Ability.DoorControl"
+    },
+    "TargetObjectTag": {
+      "TagName": "Interact.TavernDoor"
+    },
+    "TimeWindowEnd": 420,
+    "TimeWindowStart": 1320,
+    "TriggerType": "DoorNeedsClose",
+    "bUseOwnerFilter": false
+  },
+  {
+    "ActionLabel": "收钱倒酒",
+    "ConditionObjectTag": {
+      "TagName": "Interact.TavernSeat"
+    },
+    "DialogueText": "收您2枚铜币，麦酒满上！",
+    "DisplayName": "收钱倒酒",
+    "Name": "400007",
+    "RequiredAbilityTag": {
+      "TagName": "Ability.ServeCustomer"
+    },
+    "TargetObjectTag": {
+      "TagName": "Interact.TavernSeat"
+    },
+    "TimeWindowEnd": 1320,
+    "TimeWindowStart": 420,
+    "TriggerType": "GuestNeedsService",
+    "bUseOwnerFilter": false
+  },
+  {
+    "ActionLabel": "进攻小镇",
+    "ConditionObjectTag": {
+      "TagName": ""
+    },
+    "DialogueText": "弟兄们，冲进镇子！",
+    "DisplayName": "进攻小镇",
+    "Name": "400008",
+    "RequiredAbilityTag": {
+      "TagName": "Ability.Combat"
+    },
+    "TargetObjectTag": {
+      "TagName": "World.RaidTarget.Town"
+    },
+    "TimeWindowEnd": 1440,
+    "TimeWindowStart": 0,
+    "TriggerType": "BanditRaidActive",
+    "bUseOwnerFilter": false
+  },
+  {
+    "ActionLabel": "返回营地留守",
+    "ConditionObjectTag": {
+      "TagName": ""
+    },
+    "DialogueText": "你们去吧，我留下看守营地。",
+    "DisplayName": "撤回强盗营地留守",
+    "Name": "400009",
+    "RequiredAbilityTag": {
+      "TagName": "Ability.Move"
+    },
+    "TargetObjectTag": {
+      "TagName": "World.Camp.Bandit"
+    },
+    "TimeWindowEnd": 1440,
+    "TimeWindowStart": 0,
+    "TriggerType": "TownUnderAttack",
+    "bUseOwnerFilter": false
+  },
+  {
+    "ActionLabel": "返回强盗营地留守",
+    "ConditionObjectTag": {
+      "TagName": ""
+    },
+    "DialogueText": "该回营地了。",
+    "DisplayName": "袭击期间在镇外时返回营地（按日程时段判断）",
+    "Name": "400010",
+    "RequiredAbilityTag": {
+      "TagName": "Ability.Move"
+    },
+    "TargetObjectTag": {
+      "TagName": "World.Camp.Bandit"
+    },
+    "TimeWindowEnd": 420,
+    "TimeWindowStart": 1020,
+    "TriggerType": "TownUnderAttack",
+    "bUseOwnerFilter": false
+  },
+  {
+    "ActionLabel": "喝酒",
+    "ConditionObjectTag": {
+      "TagName": ""
+    },
+    "DialogueText": "下雨了就该来喝酒",
+    "DisplayName": "下雨喝酒",
+    "ExtraCondition": "Safe",
+    "ExtraValue": "None",
+    "Name": "400011",
+    "RequiredAbilityTag": {
+      "TagName": "Ability.Interact"
+    },
+    "TargetBinding": "None",
+    "TargetObjectTag": {
+      "TagName": "Interact.TavernSeat"
+    },
+    "TimeWindowEnd": 1440,
+    "TimeWindowStart": 0,
+    "TriggerType": "Raining",
+    "bUseOwnerFilter": false
+  },
+  {
+    "ActionLabel": "返回强盗营地留守",
+    "ConditionObjectTag": {
+      "TagName": ""
+    },
+    "DialogueText": "该回营地了。",
+    "DisplayName": "攻城时镇外回营",
+    "ExtraCondition": "OutsideArea",
+    "ExtraValue": "Area.Town",
+    "Name": "400012",
+    "RequiredAbilityTag": {
+      "TagName": "Ability.Move"
+    },
+    "TargetBinding": "None",
+    "TargetObjectTag": {
+      "TagName": "World.Camp.Bandit"
+    },
+    "TargetScope": "HomeTown",
+    "TimeWindowEnd": 1440,
+    "TimeWindowStart": 0,
+    "TriggerType": "BanditRaidActive",
+    "bUseOwnerFilter": false
+  }
+]

@@ -1,0 +1,281 @@
+[
+  {
+    "entityId": "ECO_CAMP_NPC_001",
+    "role": "CampNPC",
+    "slots": [
+      "Danger",
+      "Weather",
+      "Social"
+    ],
+    "draft": {
+      "identity": {
+        "displayName": "老铁匠·雷恩",
+        "occupation": "铁匠",
+        "baseMoveSpeed": 260,
+        "senseRadius": 1500,
+        "initialAffinity": 35,
+        "homeLocationId": "Loc_House",
+        "workLocationId": "Loc_Blacksmith"
+      },
+      "schedule": [
+        {
+          "start": 360,
+          "end": 720,
+          "action": "Work",
+          "locationId": "Loc_Blacksmith",
+          "activityLabel": "晨间锻造"
+        },
+        {
+          "start": 720,
+          "end": 810,
+          "action": "Eat",
+          "locationId": "Loc_Tavern",
+          "activityLabel": "吃午饭"
+        },
+        {
+          "start": 810,
+          "end": 1200,
+          "action": "Work",
+          "locationId": "Loc_Blacksmith",
+          "activityLabel": "下午打铁"
+        },
+        {
+          "start": 1200,
+          "end": 360,
+          "action": "Rest",
+          "locationId": "Loc_House",
+          "activityLabel": "木屋休息"
+        }
+      ],
+      "danger": [
+        {
+          "stimulus": "PredatorNear",
+          "timeGate": "Any",
+          "triggerRadius": 650,
+          "safeRadius": 950,
+          "action": "Alert"
+        }
+      ],
+      "weather": [
+        {
+          "weather": "Rainy",
+          "minHumidity": 0
+        },
+        {
+          "weather": "Stormy",
+          "minHumidity": 0
+        }
+      ],
+      "social": [
+        {
+          "minAffinity": 0,
+          "maxAffinityExclusive": 50,
+          "interactRadius": 250,
+          "dialogue": "炉边烫，站远些。"
+        },
+        {
+          "minAffinity": 50,
+          "maxAffinityExclusive": 101,
+          "interactRadius": 250,
+          "dialogue": "来，把你的工具给我瞧瞧。"
+        }
+      ]
+    }
+  },
+  {
+    "entityId": "ECO_CAMP_NPC_002",
+    "role": "CampNPC",
+    "slots": [
+      "Danger",
+      "Weather",
+      "Social"
+    ],
+    "draft": {
+      "identity": {
+        "displayName": "营地观测员·阿青",
+        "occupation": "生态观测员",
+        "baseMoveSpeed": 290,
+        "senseRadius": 1650,
+        "initialAffinity": 60,
+        "homeLocationId": "Loc_House",
+        "workLocationId": "Loc_CampSquare"
+      },
+      "schedule": [
+        {
+          "start": 360,
+          "end": 720,
+          "action": "Patrol",
+          "locationId": "Loc_CampSquare",
+          "activityLabel": "观测台巡视"
+        },
+        {
+          "start": 720,
+          "end": 780,
+          "action": "Eat",
+          "locationId": "Loc_Tavern",
+          "activityLabel": "酒馆简餐"
+        },
+        {
+          "start": 780,
+          "end": 1200,
+          "action": "Work",
+          "locationId": "Loc_BerryGrove",
+          "activityLabel": "浆果林生态记录"
+        },
+        {
+          "start": 1200,
+          "end": 360,
+          "action": "Rest",
+          "locationId": "Loc_House",
+          "activityLabel": "木屋整理日志"
+        }
+      ],
+      "danger": [
+        {
+          "stimulus": "PredatorNear",
+          "timeGate": "Any",
+          "triggerRadius": 650,
+          "safeRadius": 950,
+          "action": "Alert"
+        }
+      ],
+      "weather": [
+        {
+          "weather": "Rainy",
+          "minHumidity": 0
+        },
+        {
+          "weather": "Stormy",
+          "minHumidity": 0
+        }
+      ],
+      "social": [
+        {
+          "minAffinity": 0,
+          "maxAffinityExclusive": 50,
+          "interactRadius": 250,
+          "dialogue": "请别惊动林子里的动物。"
+        },
+        {
+          "minAffinity": 50,
+          "maxAffinityExclusive": 101,
+          "interactRadius": 250,
+          "dialogue": "你看，苔鹿又回到溪边了。"
+        }
+      ]
+    }
+  },
+  {
+    "entityId": "ECO_CAMP_HERB_001",
+    "role": "Herbivore",
+    "slots": [
+      "Danger",
+      "Weather"
+    ],
+    "draft": {
+      "identity": {
+        "displayName": "雨林苔鹿",
+        "occupation": "林间食草动物",
+        "baseMoveSpeed": 420,
+        "senseRadius": 1800,
+        "initialAffinity": 0,
+        "homeLocationId": "Loc_WildEdge",
+        "workLocationId": "Loc_BerryGrove"
+      },
+      "schedule": [
+        {
+          "start": 360,
+          "end": 1140,
+          "action": "Forage",
+          "locationId": "Loc_BerryGrove",
+          "activityLabel": "浆果林觅食"
+        },
+        {
+          "start": 1140,
+          "end": 360,
+          "action": "Rest",
+          "locationId": "Loc_WildEdge",
+          "activityLabel": "林间静息"
+        }
+      ],
+      "danger": [
+        {
+          "stimulus": "PredatorNear",
+          "timeGate": "Any",
+          "triggerRadius": 900,
+          "safeRadius": 1300,
+          "action": "Flee"
+        },
+        {
+          "stimulus": "PlayerNear",
+          "timeGate": "Any",
+          "triggerRadius": 550,
+          "safeRadius": 850,
+          "action": "Flee"
+        }
+      ],
+      "weather": [
+        {
+          "weather": "Rainy",
+          "minHumidity": 0
+        },
+        {
+          "weather": "Stormy",
+          "minHumidity": 0
+        }
+      ],
+      "social": []
+    }
+  },
+  {
+    "entityId": "ECO_CAMP_PRED_001",
+    "role": "Predator",
+    "slots": [
+      "Weather",
+      "Danger"
+    ],
+    "draft": {
+      "identity": {
+        "displayName": "暗影豹",
+        "occupation": "夜行捕食者",
+        "baseMoveSpeed": 520,
+        "senseRadius": 2100,
+        "initialAffinity": 0,
+        "homeLocationId": "Loc_WildEdge",
+        "workLocationId": "Loc_BerryGrove"
+      },
+      "schedule": [
+        {
+          "start": 360,
+          "end": 1200,
+          "action": "Rest",
+          "locationId": "Loc_WildEdge",
+          "activityLabel": "密林潜伏休息"
+        },
+        {
+          "start": 1200,
+          "end": 360,
+          "action": "Patrol",
+          "locationId": "Loc_BerryGrove",
+          "activityLabel": "浆果林夜间巡猎"
+        }
+      ],
+      "danger": [
+        {
+          "stimulus": "PreyNear",
+          "timeGate": "Night",
+          "triggerRadius": 1100,
+          "safeRadius": 1600,
+          "action": "Hunt"
+        }
+      ],
+      "weather": [
+        {
+          "weather": "Stormy",
+          "minHumidity": 0
+        }
+      ],
+      "social": []
+    }
+  }
+]

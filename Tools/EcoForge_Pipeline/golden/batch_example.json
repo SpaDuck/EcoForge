@@ -1,0 +1,14 @@
+[
+  {
+    "entityId": "ECO_CAMP_NPC_001",
+    "role": "CampNPC",
+    "slots": ["Danger", "Weather", "Social"],
+    "request": "老铁匠雷恩白天在铁匠铺工作，午间在酒馆吃饭，夜间回木屋休息。"
+  },
+  {
+    "entityId": "ECO_CAMP_NPC_002",
+    "role": "CampNPC",
+    "slots": ["Danger", "Social", "Weather"],
+    "request": "阿青白天巡视，下午记录苔鹿，夜间休息。遇豹警戒，熟人靠近时聊苔鹿。"
+  }
+]
