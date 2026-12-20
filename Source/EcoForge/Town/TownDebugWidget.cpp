@@ -32,6 +32,8 @@ FString FNPCStateHistoryEntry::Describe() const
 	FString To = Decision.ActivityLabel;
 	if (Decision.WinningSource == ENPCSource::None)
 		To = Detail.Source.IsEmpty() ? TEXT("待命") : TEXT("等待重试");
+	else if (Decision.bEarlyStart)
+		To = TEXT("提前执行 ") + TownTime::Format(BorrowStartMinute) + TEXT(" ") + To;
 	else if (Decision.bBorrowed)
 		To = TEXT("借用 ") + TownTime::Format(BorrowStartMinute) + TEXT(" ") + To;
 	else if (Transition == ENPCTransition::Resumed)
@@ -513,7 +515,9 @@ void UTownDebugWidget::Refresh()
 		{
 			const auto& Row = DB.Schedules[Id];
 			const bool bHit = State.ScheduleId == Id;
-			const FString Status = FString(Row.bOncePerSlot ? TEXT("单次 ") : TEXT("")) + (bHit ? State.ScheduleStatus : FString());
+			const bool bEarly = State.Current.bEarlyStart && State.Current.WinningRowId==Id;
+			const FString Status = FString(Row.bStartNextOnSuccess ? TEXT("单次接续 ") : Row.bOncePerSlot ? TEXT("单次 ") : TEXT("")) +
+				(bHit ? State.ScheduleStatus : bEarly ? FString(TEXT("提前执行中")) : FString());
 			if (!Row.Alternatives.IsEmpty())
 			{
 				int64 Total = 0;
@@ -525,11 +529,11 @@ void UTownDebugWidget::Refresh()
 				{
 					const auto& A = Row.Activity(J);
 					Schedule += FString::Printf(TEXT("    %s %.1f%%  %s%s\n"),
-						bHit && !State.Current.bBorrowed && State.ScheduleChoice == J ? TEXT("●") : TEXT("○"),
+						(bEarly || (bHit && !State.Current.bEarlyStart && !State.Current.bBorrowed)) && State.ScheduleChoice == J ? TEXT("●") : TEXT("○"),
 						100.0 * A.Weight / Total, *A.ActivityLabel,
-						bHit && State.InitialChoice == J ? TEXT("  · 初选") : TEXT(""));
+						(bEarly || (bHit && !State.Current.bEarlyStart)) && State.InitialChoice == J ? TEXT("  · 初选") : TEXT(""));
 				}
-				if (bHit && !State.FallbackReason.IsEmpty()) Schedule += TEXT("    改选原因  ") + State.FallbackReason + TEXT("\n");
+				if ((bEarly || (bHit && !State.Current.bEarlyStart)) && !State.FallbackReason.IsEmpty()) Schedule += TEXT("    改选原因  ") + State.FallbackReason + TEXT("\n");
 				continue;
 			}
 			Schedule += FString::Printf(TEXT("%s  %s – %s    %s   %s\n"), bHit ? TEXT("▶") : TEXT("   "),

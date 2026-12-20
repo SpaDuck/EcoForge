@@ -122,6 +122,7 @@ private:
 	friend class FTownLogicalTargetsTest;
 	friend class FTownWeightedScheduleTest;
 	friend class FTownOnceScheduleTest;
+	friend class FTownSuccessContinuationTest;
 	friend class FTownAtomTest;
 	friend class FTownVisitPIETest;
 	friend class FTownOncePIETest;

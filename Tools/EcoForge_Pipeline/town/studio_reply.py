@@ -7,6 +7,7 @@ from pydantic import Field
 from v3.contracts import Contract
 from .contracts import TownNPCSemanticDraft, strict_schema
 from .providers import RULES
+from .studio_dialogue import REVISE
 
 
 Line = Annotated[str, Field(min_length=1, max_length=180, pattern=r"\S")]
@@ -74,7 +75,8 @@ def filter_ability_requests(reply: Reply, prompt: str) -> list[MissingAbility]:
 
 class StudioProvider:
     """Request one response, then pass only its draft to the usual validation/repair path."""
-    def __init__(self, provider, examples, issues):
+    def __init__(self, provider, examples, issues, dialogue=None):
+        self.dialogue = dialogue
         self.provider = provider
         self.source = provider.source
         self.reply = None
@@ -83,11 +85,21 @@ class StudioProvider:
 
     def generate(self, request):
         context = dict(request, referenceNPCs=self.examples, referenceIssues=self.issues)
-        raw = self.provider.propose(context, INSTRUCTIONS, strict_schema(Proposal))
+        rules = INSTRUCTIONS
+        if self.dialogue and self.dialogue.turns:
+            context.update(self.dialogue.author_context())
+            if self.dialogue.basis:
+                # The published NPC is not the edit base once we have a candidate.
+                context.pop("currentNPC", None)
+            rules += REVISE + "已有候选时从 basis.draft 修改。保留需继续使用的 customReactions 定义及其挂载，不只返回编号。"
+        raw = self.provider.propose(context, rules, strict_schema(Proposal))
         # Parse the explanation separately. The pipeline normalizes temporary IDs before
         # validating draft fields and may repair one invalid domain.
         reply = Reply.model_validate(raw["reply"])
         reply.missingAbilities = filter_ability_requests(reply, request["request"])
+        if self.dialogue:
+            for text in self.dialogue.prior_text:
+                reply.missingAbilities = filter_ability_requests(reply, text)
         if reply.status == "unsupported" or raw.get("draft") is None:
             reply.status = "unsupported"
             if not reply.gaps:

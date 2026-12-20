@@ -72,9 +72,10 @@ def next_ids(table, existing, count=1):
 
 def _choices(block, continues, legacy):
     # A single legacy activity already means 100%. Do not rewrite unchanged snapshots.
-    if legacy and not block.alternatives and block.weight == 1 and not block.oncePerSlot:
+    if legacy and not block.alternatives and block.weight == 1 and not block.oncePerSlot and not block.startNextOnSuccess:
         return {}
     return dict(Weight=block.weight, bContinuesPreviousDay=continues, bOncePerSlot=block.oncePerSlot,
+                bStartNextOnSuccess=block.startNextOnSuccess,
                 Alternatives=[dict(Weight=a.weight, ActivityLabel=a.activityLabel,
                                    TargetBinding=a.targetBinding or "None", **_action(a))
                               for a in block.alternatives])
@@ -117,6 +118,8 @@ def compile_npc(npc_id, draft: TownNPCSemanticDraft, slot_root=SLOT, *, previous
     by_key = {row["Name"]: row for row in previous[SCHEDULE]}
     for row in schedule:
         before = by_key.get(row["Name"], {})
+        if before and "bStartNextOnSuccess" not in before and not row.get("bStartNextOnSuccess"):
+            row.pop("bStartNextOnSuccess", None)
         if before and "bOncePerSlot" not in before and not row.get("bOncePerSlot"):
             row.pop("bOncePerSlot", None)
         for action, original in zip([row, *row.get("Alternatives", [])], [before, *before.get("Alternatives", [])]):

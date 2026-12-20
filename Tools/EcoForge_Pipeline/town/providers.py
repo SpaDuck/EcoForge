@@ -5,6 +5,7 @@ from v3.providers import (
     CodexCLIProvider as CodexTransport, OpenAICompatibleProvider as OpenAITransport,
     check_codex_health,
 )
+from . import studio_skill
 from .contracts import (
     ABILITY_ROWS, COMMON, SPECIAL, PASSIVE, PARAMETERS, NPC_QUERIES, CONDITIONS, NPCReactionTrigger, REPAIRS, SEED, TownSeed, build_town_draft_json_schema, build_town_repair_schema,
 )
@@ -19,7 +20,8 @@ RULES = (
 
     "按策划请求生成单个NPC。编号由本地分配，不输出行键，指定阵营时遵循faction。时间用整数分钟，日程左闭右开，"
     "允许跨午夜，起止不能相等，完整覆盖0..1440不重不漏。全天用0..1440。"
-    "时段oncePerSlot默认false，完成后可持续重启。每日定时只做一次或本时段只做一次时设true，成功后本段待命。跨午夜算同一段，候选共用一次，不在候选中写此字段。"
+    "时段上填写oncePerSlot与startNextOnSuccess，按共用日程规则选择，两项均不得写在alternatives内。"
+    "nativeAbilities列出原生能力，nativeCpp是只读实现依据。programs列出组合能力。两者都可以调用，区分执行方式。"
     "npcQueries列出无需指定交互物的能力，值为查找的NPC编号或空字符串。日程或反应使用这些能力时targetObject和targetBinding填空字符串、useOwnerFilter=false、targetScope=Inherit。其他能力必须填目标类型。物件触发条件仍须单独填conditionObjectTag。"
     "同一时段按概率任选一项时只生成一个时段。首项直接写在该时段，其他项写入alternatives数组，各项weight为正整数相对权重。"
     "例如七成闲逛三成喝酒，首项闲逛weight=7，alternatives中喝酒weight=3。无随机需求时weight=1、alternatives=[]。"
@@ -62,15 +64,19 @@ class TownPrompts:
     def propose(self, req, constraints, schema):
         return self._request(dict(**req, defaultTargetScopes=DEFAULT_SCOPES, commonAbilities=COMMON, passiveAbilities=PASSIVE, grantParameters=PARAMETERS, specialAbilities=SPECIAL,
                                   npcQueries=NPC_QUERIES, programs={r["AbilityTag"]["TagName"]: r["Steps"] for r in ABILITY_ROWS if r["Steps"]},
-                                  triggers=[t.value for t in NPCReactionTrigger], constraints=constraints), schema)
+                                  triggers=[t.value for t in NPCReactionTrigger],
+                                  **studio_skill.npc_author_context(req),
+                                  constraints=constraints + studio_skill.instructions(examples=True)), schema)
 
     def generate(self, req):
-        return self._request(dict(**req, npcQueries=NPC_QUERIES, defaultTargetScopes=DEFAULT_SCOPES, commonAbilities=COMMON, passiveAbilities=PASSIVE, grantParameters=PARAMETERS, constraints=RULES),
+        return self._request(dict(**req, npcQueries=NPC_QUERIES, defaultTargetScopes=DEFAULT_SCOPES, commonAbilities=COMMON, passiveAbilities=PASSIVE, grantParameters=PARAMETERS,
+                                  **studio_skill.npc_author_context(req), constraints=RULES + studio_skill.instructions(examples=True)),
                              build_town_draft_json_schema())
 
     def repair(self, domain, fragment, errors):
         data = dict(domain=domain, fragment=fragment, errors=errors, npcQueries=NPC_QUERIES, commonAbilities=COMMON, passiveAbilities=PASSIVE, grantParameters=PARAMETERS,
-                    constraints=RULES + "只修复指定领域，保持无关字段和原意不变。")
+                    **studio_skill.npc_author_context({}),
+                    constraints=RULES + studio_skill.instructions() + "\n只修复指定领域，保持无关字段和原意不变。")
         return self._request(data, build_town_repair_schema(domain))
 
 

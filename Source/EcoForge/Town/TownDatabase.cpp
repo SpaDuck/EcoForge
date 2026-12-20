@@ -44,6 +44,15 @@ namespace
 	}
 }
 
+FName FTownDatabase::NextContinuousSlot(const TArray<FName>& Ids, int32 Index) const
+{
+	if (!Ids.IsValidIndex(Index) || Ids.Num()<2) return NAME_None;
+	int32 Next=(Index+1)%Ids.Num();
+	// 23:00-02:00 is stored as [23:00,24:00) and [00:00,02:00). Both lead to 02:00.
+	if (Next==0 && Schedules.FindChecked(Ids[0]).bContinuesPreviousDay) ++Next;
+	return Next!=Index && !Schedules.FindChecked(Ids[Next]).bOncePerSlot ? Ids[Next] : NAME_None;
+}
+
 bool FTownDatabase::Load(UDataTable* Master, TArray<TObjectPtr<UDataTable>>& Tables, FString& Error)
 {
 	*this = FTownDatabase();
@@ -240,15 +249,18 @@ bool FTownDatabase::Load(UDataTable* Master, TArray<TObjectPtr<UDataTable>>& Tab
 		Ids.Sort([this](FName A, FName B) { return Schedules[A].StartMinute < Schedules[B].StartMinute; });
 		if (Ids != Row.ScheduleRowIds) return Fail(Pair.Key, TEXT("日程引用或顺序无效"));
 		int32 Next = 0;
-		for (FName Id : Ids)
+		for (int32 Index=0; Index<Ids.Num(); ++Index)
 		{
+			const FName Id = Ids[Index];
 			const auto& Schedule = Schedules[Id];
+			if (Schedule.bStartNextOnSuccess && (!Schedule.bOncePerSlot || NextContinuousSlot(Ids,Index).IsNone()))
+				return Fail(Id, TEXT("提前接续要求当前时段为单次，紧邻的下一时段为持续"));
 			if (Schedule.StartMinute != Next) return Fail(Id, TEXT("日程重叠或缺口"));
 			if (Schedule.bContinuesPreviousDay)
 			{
 				const auto& Evening = Schedules.FindChecked(Ids.Last());
 				if (Schedule.StartMinute != 0 || Ids.Num() < 2 || (Schedule.Alternatives.IsEmpty() && !Schedule.bOncePerSlot) ||
-					Schedule.bOncePerSlot != Evening.bOncePerSlot ||
+					Schedule.bOncePerSlot != Evening.bOncePerSlot || Schedule.bStartNextOnSuccess != Evening.bStartNextOnSuccess ||
 					Schedule.NumActivities() != Evening.NumActivities()) return Fail(Id,TEXT("无效的跨午夜日程"));
 				for (int32 I = 0; I < Schedule.NumActivities(); ++I)
 					if (!Schedule.Activity(I).SameActivity(Evening.Activity(I))) return Fail(Id,TEXT("跨午夜候选不一致"));
@@ -340,6 +352,7 @@ UDataTable* FTownDatabase::ImportGolden(TArray<TObjectPtr<UDataTable>>& Tables, 
 						if (!Row->HasField(TEXT("Alternatives"))) Row->SetArrayField(TEXT("Alternatives"),{});
 						if (!Row->HasField(TEXT("bContinuesPreviousDay"))) Row->SetBoolField(TEXT("bContinuesPreviousDay"),false);
 						if (!Row->HasField(TEXT("bOncePerSlot"))) Row->SetBoolField(TEXT("bOncePerSlot"),false);
+						if (!Row->HasField(TEXT("bStartNextOnSuccess"))) Row->SetBoolField(TEXT("bStartNextOnSuccess"),false);
 					}
 				}
 				Json.Reset();

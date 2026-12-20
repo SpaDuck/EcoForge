@@ -4,7 +4,15 @@ Unreal Engine 5.5.4 技术策划个人原型。在双渡河的三座小镇里，
 
 **[观看或下载演示视频 · 1080p](https://github.com/SpaDuck/EcoForge/releases/download/v1.0.0/EcoForge-Noon-Editor-Cut.mp4)**　|　[720p 小文件](https://github.com/SpaDuck/EcoForge/releases/download/v1.0.0/EcoForge-Noon-Editor-Cut-720p.mp4)　|　[在线阅读 7 页面试作品集](output/pdf/EcoForge-NPC-Case-Study.pdf)　|　[PDF 下载](https://github.com/SpaDuck/EcoForge/releases/download/v1.0.0/EcoForge-NPC-Case-Study.pdf)　|　[工程 ZIP](https://github.com/SpaDuck/EcoForge/archive/refs/tags/v1.0.0.zip)
 
+## 琥珀镇的新居民
+
+在双渡河关卡中播放，按 **I** 查找 **100011 捣蛋鬼皮皮**。皮皮从 23:00 睡到次日中午，13:00 去关金穗酒馆的大门。一关上门，皮皮就开始原定 15:00 的闲逛。即使老板重新开门，皮皮当天也不会再去关门。详见[实机检查清单](Docs/Town-Next.md)。
+
+NPC Studio 和 Ability Studio 现可在复评后继续修改草稿。两个工作台共用[项目内的生成与复评规则](Tools/EcoForge_Pipeline/town/skills/ecoforge/SKILL.md)，无需另装 Skill。
+
 ## 四分钟实机演示
+
+视频和面试作品集记录了[阿禾版本](https://github.com/SpaDuck/EcoForge/tree/eca654a768a17459f4c77f93616955b9e035a017)的演示。当前工程还包括皮皮和后续工作台更新。
 
 | 时间 | 观察点 |
 | --- | --- |
@@ -41,6 +49,6 @@ UE 菜单「工具」下的 NPC Studio 编辑人物、日程与反应，Ability 
 
 ## 项目范围
 
-10 份人物定义、29 个生成点、3 座小镇。个人负责系统设计、制作流程与场景验收，AI 辅助方案推演和工程实现。项目使用了 KayKit 角色与动画以及 UE 示例资源。演示规模仅代表本次原型的验证范围。
+11 份人物定义、30 个生成点、94 个交互物、3 座小镇。个人负责系统设计、制作流程与场景验收，AI 辅助方案推演和工程实现。项目使用了 KayKit 角色与动画以及 UE 示例资源。演示规模仅代表本次原型的验证范围。
 
 本仓库提供发布快照，包含 C++ 源码、编辑器插件、UE 资产、地图、Python 工具及正式 NPC 数据。缓存、虚拟环境、账号配置和个人开发记录均不包含在内。

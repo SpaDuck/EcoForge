@@ -20,6 +20,8 @@ struct FTownDatabase
 		return Row ? Identities.Find(Row->IdentityRowId) : nullptr;
 	}
 
+	// Ids are sorted by start minute. Never skip a second one-shot or wrap to the same logical block.
+	FName NextContinuousSlot(const TArray<FName>& Ids, int32 Index) const;
 	bool Load(UDataTable* Master, TArray<TObjectPtr<UDataTable>>& Tables, FString& Error);
 #if WITH_EDITOR
 	// A preview must also work while an identity is being edited, before all four tables validate.

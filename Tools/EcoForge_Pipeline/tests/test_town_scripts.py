@@ -453,3 +453,33 @@ def test_verify_candidate_and_reject_invalid_snapshot(scripts):
     with pytest.raises(RuntimeError, match="Invalid Spawner slot"):
         imp.stage("unused", tables, {})
     imp.assets.save_asset.assert_not_called()
+
+def test_success_continuation_preflight_and_readback(scripts):
+    imp,_ = scripts
+    rows = [dict(Name="300001", NPCId="100001", StartMinute=0, EndMinute=240,
+                 bContinuesPreviousDay=True, bOncePerSlot=True, bStartNextOnSuccess=True),
+            dict(Name="300002", NPCId="100001", StartMinute=240, EndMinute=1380),
+            dict(Name="300003", NPCId="100001", StartMinute=1380, EndMinute=1440,
+                 bOncePerSlot=True, bStartNextOnSuccess=True)]
+    imp.check_weighted_schedule(rows)
+    rows[-1]["bStartNextOnSuccess"] = False
+    with pytest.raises(RuntimeError, match="Overnight"):
+        imp.check_weighted_schedule(rows)
+    rows[-1]["bStartNextOnSuccess"] = True
+    rows[1]["bOncePerSlot"] = True
+    with pytest.raises(RuntimeError, match="continuous slot"):
+        imp.check_weighted_schedule(rows)
+    rows[1]["bOncePerSlot"] = False
+    rows[0]["bStartNextOnSuccess"] = 1
+    with pytest.raises(RuntimeError, match="Invalid bStartNextOnSuccess"):
+        imp.check_weighted_schedule(rows)
+    # Mirror current UE export explicitly. A local legacy golden bundle may omit
+    # Weight, Alternatives and the default booleans; it is not a native readback.
+    row = dict(Name="300001", Weight=1, Alternatives=[], TargetScope="Inherit", TargetBinding="None",
+               bContinuesPreviousDay=False, bOncePerSlot=True, bStartNextOnSuccess=True)
+    imp.library.get_data_table_row_names.return_value = [row["Name"]]
+    imp.library.export_data_table_to_json_string.side_effect = lambda dt: json.dumps([row])
+    imp.verify(Mock(), imp.SCHEDULE, [row])
+    imp.library.export_data_table_to_json_string.side_effect = lambda dt: json.dumps([dict(row, bStartNextOnSuccess=False)])
+    with pytest.raises(RuntimeError, match="bStartNextOnSuccess differs"):
+        imp.verify(Mock(), imp.SCHEDULE, [row])

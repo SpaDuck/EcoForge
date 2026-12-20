@@ -5,12 +5,17 @@ from pathlib import Path
 
 from town.definitions import SCOPES, VISUALS, VISUAL_ROWS, blocking_states
 from town.contracts import ABILITY_ROWS, COMMON, PASSIVE, PARAMETERS, SPECIAL, OBJECTS, OWNERS
-from town.pipeline import PROVIDERS, build_golden_town
+from town.pipeline import PROVIDERS as PIPELINE_PROVIDERS, build_golden_town
+from town.providers import ReadOnlyStudioCodex
 from town.studio_helpers import ACTIVE, GOLDEN, Book, Unit, generate, manual
 from town.studio_references import check_walk, resolve_references
+from town.studio_dialogue import Dialogue, NPCBasis
 from town.studio_reply import StudioProvider, review
-from town import independent_review
+from town import independent_review, studio_skill
 from town.validator import Rejected, require_valid
+
+
+PROVIDERS = {**PIPELINE_PROVIDERS, "codex": ReadOnlyStudioCodex}
 
 
 def serialize(unit):
@@ -65,15 +70,26 @@ def run(request, directory):
         online = provider != "mock"
         prompt, faction = request["prompt"], request["faction"]
         if online:
-            examples, issues = resolve_references(book, prompt)
-            provider = StudioProvider(PROVIDERS[provider](), examples, issues)
+            dialogue = Dialogue(request, "npc", NPCBasis)
+            if dialogue.basis:
+                faction = dialogue.basis["draft"]["faction"]
+            examples, issues = resolve_references(book, "\n".join([*dialogue.prior_text, prompt]))
+            provider = StudioProvider(PROVIDERS[provider](), examples, issues, dialogue)
+        elif "conversation" in request:
+            raise ValueError("离线模板不能继续在线对话。")
         result, changed = generate(book, key, prompt, provider, faction=faction)
         if online and provider.reply and not result.report.valid:
             unsupported = provider.reply.status == "unsupported"
+            if not unsupported and any(e.path == "pipeline" for e in result.report.errors):
+                # A failed repair transport is not a new turn. Do not send CLI diagnostics
+                # back to the model through the transcript.
+                return dict(ok=False, error="生成或修复未完成，原方案和输入已保留。请检查服务后重试。")
             checks = issues + ([] if unsupported else [
                 f"{e.path} · {e.code} · {e.message}" for e in result.report.errors[:6]])
-            return dict(ok=False, error="需求无法满足" if unsupported else "生成的配置未通过校验",
-                        reply=dict(**provider.reply.model_dump(), checks=checks))
+            rejected = dict(ok=False, skillRevision=studio_skill.revision(), error="需求无法满足" if unsupported else "生成的配置未通过校验",
+                            reply=dict(**provider.reply.model_dump(), checks=checks))
+            notes = [rejected["error"], *provider.reply.gaps, *provider.reply.alternatives, *checks]
+            return dialogue.attach(rejected, None, notes)
         require_valid(result.report)
         if changed is None:
             raise ValueError("生成失败，未发布数据。")
@@ -93,7 +109,8 @@ def run(request, directory):
             assessments["independentReview"] = independent_review.assess(
                 request["provider"], "npc", prompt,
                 lambda: independent_review.npc_evidence(
-                    unit, changed.library, serialize(book.unit(key)) if existing else None, examples, issues))
+                    unit, changed.library, serialize(book.unit(key)) if existing else None, examples, issues),
+                dialogue=dialogue)
             reply = review(provider.reply, prompt, unit, changed.library, faction,
                            repaired="repair" in result.runs[0], notes=notes)
             if examples:
@@ -102,8 +119,13 @@ def run(request, directory):
         else:
             reply = dict(status="mock", satisfied=[], gaps=[], alternatives=[], missingAbilities=[],
                          checks=["离线模板未调用 AI，不会判断自然语言需求。"])
-        return dict(unit=serialize(unit), library=changed.library, reply=reply,
-                    visualMeshes={row['Name']: row['Mesh'] for row in VISUAL_ROWS}, **assessments)
+        response = dict(unit=serialize(unit), library=changed.library, reply=reply,
+                        visualMeshes={row['Name']: row['Mesh'] for row in VISUAL_ROWS}, **assessments)
+        if online:
+            response["skillRevision"] = studio_skill.revision()
+            dialogue.attach(response, response["unit"], [
+                *reply["gaps"], *reply["alternatives"], *reply["satisfied"], *reply["checks"]])
+        return response
     unit = Unit(key, request["draft"], set(request["paused"]))
     if not unit.paused.issubset(unit.order):
         raise ValueError("停用列表含未挂载的反应")

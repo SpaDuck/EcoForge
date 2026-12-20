@@ -9,7 +9,8 @@
     "100007",
     "100008",
     "100009",
-    "100010"
+    "100010",
+    "100011"
   ],
   "schema_version": "4.0",
   "slot_root": "/Game/EcoForge/DataTown/SlotA",
@@ -17,17 +18,17 @@
     "DT_NPCIdentities": {
       "file": "DT_NPCIdentities.json",
       "present": true,
-      "row_count": 10,
+      "row_count": 11,
       "row_struct": "FNPCIdentityRow",
-      "sha256": "bf57e9500ee9a85bbf5813f3c1017937b0bf7779bed6fa8c75a215729c4eba33",
+      "sha256": "c93dc36aede6e52ef00071f463fd58d38d5a65595c353e86eb7254a3964935d0",
       "ue_path": "/Game/EcoForge/DataTown/SlotA/DT_NPCIdentities.DT_NPCIdentities"
     },
     "DT_NPCMaster": {
       "file": "DT_NPCMaster.json",
       "present": true,
-      "row_count": 10,
+      "row_count": 11,
       "row_struct": "FNPCMasterRow",
-      "sha256": "60cc82e837595b58087c3cdabf2fea6e8741f9614e7448a3d4c6c7a6a6ef9d71",
+      "sha256": "c6b347376e5ef2818c77a2dca01e8beba7bc0d893058859c411bed327755656b",
       "ue_path": "/Game/EcoForge/DataTown/SlotA/DT_NPCMaster.DT_NPCMaster"
     },
     "DT_NPCReactions": {
@@ -41,9 +42,9 @@
     "DT_NPCSchedules": {
       "file": "DT_NPCSchedules.json",
       "present": true,
-      "row_count": 31,
+      "row_count": 36,
       "row_struct": "FNPCScheduleRow",
-      "sha256": "b55ae09aff9bf3d0cd7920216a0b05b63d6c5019d9a7a3ce357df6f9e21c4e0c",
+      "sha256": "f3e403b2f3e061eb8b2fe73215ca814818ccb9f60ca5bd7b76983c383bb4fe5e",
       "ue_path": "/Game/EcoForge/DataTown/SlotA/DT_NPCSchedules.DT_NPCSchedules"
     }
   }

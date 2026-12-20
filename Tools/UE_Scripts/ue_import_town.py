@@ -141,12 +141,21 @@ def check_master(rows, exported):
 
 
 def check_weighted_schedule(rows):
+    starts = {(r["NPCId"], r["StartMinute"]): r for r in rows}
     for block in rows:
         choices = block.get("Alternatives", [])
         require(isinstance(choices, list), "Expected an array of alternatives")
         continued = block.get("bContinuesPreviousDay", False)
         once = block.get("bOncePerSlot", False)
         require(type(once) is bool, "Invalid bOncePerSlot")
+        follow = block.get("bStartNextOnSuccess", False)
+        require(type(follow) is bool, "Invalid bStartNextOnSuccess")
+        if follow:
+            target = starts.get((block["NPCId"], block["EndMinute"] % 1440))
+            if target and target.get("bContinuesPreviousDay"):
+                target = starts.get((block["NPCId"], target["EndMinute"]))
+            require(once and target and target is not block and not target.get("bOncePerSlot", False),
+                    f"{block['Name']} requires a single slot followed by a continuous slot")
         require(type(continued) is bool, "Invalid midnight continuation")
         if continued:
             evening = [r for r in rows if r["NPCId"] == block["NPCId"] and r["EndMinute"] == 1440]
@@ -154,6 +163,7 @@ def check_weighted_schedule(rows):
                       "bUseOwnerFilter", "TargetScope", "Weight", "Alternatives")
             require(block["StartMinute"] == 0 and (choices or once) and len(evening) == 1 and evening[0] is not block
                     and once == evening[0].get("bOncePerSlot", False)
+                    and follow == evening[0].get("bStartNextOnSuccess", False)
                     and all(block.get(k) == evening[0].get(k) for k in fields),
                     "Overnight activities differ")
         for activity in [block, *choices]:
@@ -220,8 +230,9 @@ def verify(dt, name, rows):
                     for key, default in (("ExtraCondition", "Always"), ("ExtraValue", "None")):
                         require(got.get(key) == row.get(key, default), f"{row['Name']}.{key} differs")
                 if name == SCHEDULE:
-                    for key, default in (("Weight", 1), ("bContinuesPreviousDay", False), ("bOncePerSlot", False)):
-                        if key == "bOncePerSlot" and key not in got and key not in row:
+                    for key, default in (("Weight", 1), ("bContinuesPreviousDay", False),
+                                         ("bOncePerSlot", False), ("bStartNextOnSuccess", False)):
+                        if key in ("bOncePerSlot", "bStartNextOnSuccess") and key not in got and key not in row:
                             continue  # Legacy snapshot and legacy table both mean continuous.
                         require(got.get(key) == row.get(key, default), f"{row['Name']}.{key} differs")
                     require([activity_value(a) for a in got["Alternatives"]] ==
@@ -287,7 +298,8 @@ def stage(root, data, report):
         if name == REACTIONS:
             rows = [dict(ExtraCondition="Always", ExtraValue="None") | row for row in rows]
         if name == SCHEDULE:
-            rows = [dict(Weight=1, Alternatives=[], bContinuesPreviousDay=False, bOncePerSlot=False) | row for row in rows]
+            rows = [dict(Weight=1, Alternatives=[], bContinuesPreviousDay=False, bOncePerSlot=False,
+                         bStartNextOnSuccess=False) | row for row in rows]
             for row in rows:
                 row["Alternatives"] = [dict(TargetScope="Inherit", TargetBinding="None", Weight=1) | a for a in row["Alternatives"]]
         payload = json.dumps(rows, ensure_ascii=False, allow_nan=False)

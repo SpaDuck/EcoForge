@@ -329,5 +329,40 @@
       "R": 1.0
     },
     "VisualPreset": "Hiker"
+  },
+  {
+    "BaseMoveSpeed": 320.0,
+    "DisplayName": "捣蛋鬼皮皮",
+    "Faction": "Town",
+    "GrantedAbilities": [
+      {
+        "TagName": "Ability.Move"
+      },
+      {
+        "TagName": "Ability.Interact"
+      },
+      {
+        "TagName": "Ability.Wait"
+      },
+      {
+        "TagName": "Ability.DoorControl"
+      },
+      {
+        "TagName": "Ability.Patrol"
+      }
+    ],
+    "Name": "200011",
+    "Occupation": "捣蛋鬼",
+    "OwnerTag": {
+      "TagName": "Owner.Guest"
+    },
+    "SenseRadius": 800.0,
+    "VisualColor": {
+      "A": 1.0,
+      "B": 0.03954623527673284,
+      "G": 0.26225065752969623,
+      "R": 0.6938717612919899
+    },
+    "VisualPreset": "Lorekeeper"
   }
 ]

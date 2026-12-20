@@ -182,6 +182,7 @@ class DT_NPCSchedules(ScheduleActivity):
     Alternatives: list[ScheduleActivity] = Field(default_factory=list)
     bContinuesPreviousDay: StrictBool = False
     bOncePerSlot: StrictBool = False
+    bStartNextOnSuccess: StrictBool = False
 
 
 class DT_NPCReactions(Contract):
@@ -229,6 +230,7 @@ class ScheduleDraft(ActivityDraft):
     start: Start
     end: Minute
     oncePerSlot: StrictBool = False
+    startNextOnSuccess: StrictBool = False
     alternatives: list[ActivityDraft] = Field(default_factory=list)
 
 

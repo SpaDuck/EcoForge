@@ -111,6 +111,57 @@ def _function(text, symbol):
     raise ValueError(f"未能定位唯一的 C++ 函数 {symbol}，已停止生成。")
 
 
+# Only these classes and symbols may supply implementation evidence to NPC Studio.
+# No file, function name or regex can be supplied by the author or a model.
+NATIVE = {
+    "NPCAbility_Move": ("UNPCAbility::Begin", "UNPCAbility_Move::Arrived"),
+    "NPCAbility_Wait": ("UNPCAbility::Begin",),
+    "NPCAbility_Interact": (*methods("UNPCAbility_Interact", "CanStart", "Begin", "Arrived"),
+                            *objects("BeginInteraction")),
+    "NPCAbility_DoorControl": (*methods("UNPCAbility_DoorControl", "CanStart", "Begin", "Step", "Arrived"),
+                               *objects("DoorApproach", "CanOperateDoor", "TryOperateDoor")),
+    "NPCAbility_Combat": methods("UNPCAbility_Combat", "Begin", "Step"),
+    "NPCAbility_Disguise": methods("UNPCAbility_Disguise", "Covers"),
+}
+
+
+def native_implementation(classes, *, bindings=False, schedule=False):
+    selected = set(classes)
+    if not selected.issubset(NATIVE):
+        raise ValueError("原生能力未登记只读实现")
+    files, snippets = {}, {}
+
+    def read(name):
+        if name not in files:
+            files[name] = _read(name)
+        return files[name]
+
+    for cls in sorted(selected):
+        for symbol in NATIVE[cls]:
+            filename = FILES.get(symbol.split("::")[0], "NPCAbility.cpp")
+            snippets[symbol] = _function(read(filename), symbol)
+    if "NPCAbility_DoorControl" in selected:
+        for key, filename, prefix in (
+            ("FNPCAbilityContext::bOpenDoor", "TownTypes.h", "bool bOpenDoor ="),
+            ("reactionDoorDirection", "NPCBehaviorScheduler.cpp", "Candidate.Context.bOpenDoor ="),
+        ):
+            lines = [s.strip() for s in read(filename).splitlines() if s.strip().startswith(prefix)]
+            if len(lines) != 1:
+                raise ValueError("门控方向依据已变更，请检查门控逻辑")
+            snippets[key] = lines[0]
+    if bindings:
+        for symbol in methods("FTownObjectQuery", "RoleTag", "BindSlot", "Bind"):
+            snippets[symbol] = _function(read("TownObjectCatalog.cpp"), symbol)
+    if schedule:
+        for symbol in methods("UNPCBehaviorSchedulerComponent", "ReportCompletion", "StartNextSlot"):
+            snippets[symbol] = _function(read("NPCBehaviorScheduler.cpp"), symbol)
+        snippets["UNPCAbility::Finish"] = _function(read("NPCAbility.cpp"), "UNPCAbility::Finish")
+        snippets["FTownDatabase::NextContinuousSlot"] = _function(read("TownDatabase.cpp"), "FTownDatabase::NextContinuousSlot")
+    if sum(map(len, snippets.values())) > 32000:
+        raise ValueError("原生能力执行依据超出长度限制，请检查摘取范围。")
+    return snippets
+
+
 def _dispatch(run, selected):
     # Extract complete top-level branches, including the shared query reset and the
     # shared GetBinding/FindObject branch. Loop and Jump are implemented by NextPC.

@@ -73,8 +73,10 @@ private:
 	void LogFallback(const FNPCBehaviorDecision& Winner, const FString& BlockedActivity);
 	void BorrowLater(const TArray<FName>& Ids, const FNPCScheduleRow& Block, FName LogicalId,
 		FNPCBehaviorDecision& Winner);
+	enum class EScheduleUse : uint8 { Normal, Borrowed, AfterSuccess };
+	void StartNextSlot(const TArray<FName>& Ids, int32 Index, FNPCBehaviorDecision& Winner);
 	void SelectSchedule(const FNPCScheduleRow& Block, FName LogicalId, int32 Day,
-		FNPCBehaviorDecision& Winner, bool bBorrowed, FDecisionExplanation* Explanation = nullptr);
+		FNPCBehaviorDecision& Winner, EScheduleUse Use, FDecisionExplanation* Explanation = nullptr);
 	bool MeetsCondition(const FNPCReactionRow& Row, FString& Reason) const;
 	double LastStartTime = -1.;
 	bool Triggered(const FNPCReactionRow& Row, ATownWorldObject*& Match) const;

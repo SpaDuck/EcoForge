@@ -124,8 +124,16 @@ def _activities(row):
 def _schedule(report, npc, rows, owned, owner):
     cursor = 0
     ordered = sorted(rows, key=lambda r: r.StartMinute)
-    for row in ordered:
+    for i, row in enumerate(ordered):
         path = f"{SCHEDULE}[{row.Name}][{npc}]"
+        if row.bStartNextOnSuccess:
+            # A midnight split is one logical slot. Skip the morning half only at wraparound.
+            j = (i + 1) % len(ordered)
+            if j == 0 and ordered[0].bContinuesPreviousDay and len(ordered) > 1:
+                j = 1
+            if not row.bOncePerSlot or j == i or ordered[j].bOncePerSlot:
+                report.add("schedule", "INVALID_SUCCESS_CONTINUATION", path + ".bStartNextOnSuccess",
+                           True, "单次接续持续时段", message="提前执行下一段要求本段为单次、下一段为持续，不能跳过其他单次时段。")
         if row.bContinuesPreviousDay:
             last = ordered[-1]
             fields = {"Name", "StartMinute", "EndMinute", "bContinuesPreviousDay"}

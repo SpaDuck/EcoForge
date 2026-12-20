@@ -9,7 +9,8 @@
     "100007",
     "100008",
     "100009",
-    "100010"
+    "100010",
+    "100011"
   ],
   "slot_root": "/Game/EcoForge/DataTown/SlotA",
   "tables": {
@@ -344,6 +345,41 @@
           "R": 1.0
         },
         "VisualPreset": "Hiker"
+      },
+      {
+        "BaseMoveSpeed": 320.0,
+        "DisplayName": "捣蛋鬼皮皮",
+        "Faction": "Town",
+        "GrantedAbilities": [
+          {
+            "TagName": "Ability.Move"
+          },
+          {
+            "TagName": "Ability.Interact"
+          },
+          {
+            "TagName": "Ability.Wait"
+          },
+          {
+            "TagName": "Ability.DoorControl"
+          },
+          {
+            "TagName": "Ability.Patrol"
+          }
+        ],
+        "Name": "200011",
+        "Occupation": "捣蛋鬼",
+        "OwnerTag": {
+          "TagName": "Owner.Guest"
+        },
+        "SenseRadius": 800.0,
+        "VisualColor": {
+          "A": 1.0,
+          "B": 0.03954623527673284,
+          "G": 0.26225065752969623,
+          "R": 0.6938717612919899
+        },
+        "VisualPreset": "Lorekeeper"
       }
     ],
     "DT_NPCMaster": [
@@ -584,6 +620,23 @@
           "300029",
           "300030",
           "300031"
+        ]
+      },
+      {
+        "BaseScheduleTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCSchedules.DT_NPCSchedules",
+        "DisplayName": "捣蛋鬼皮皮",
+        "IdentityRowId": "200011",
+        "IdentityTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCIdentities.DT_NPCIdentities",
+        "Name": "100011",
+        "ReactionLibraryTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCReactions.DT_NPCReactions",
+        "ReactionRowIds": [],
+        "Reactions": [],
+        "ScheduleRowIds": [
+          "300032",
+          "300033",
+          "300034",
+          "300035",
+          "300036"
         ]
       }
     ],
@@ -1306,6 +1359,111 @@
         "Weight": 1,
         "bContinuesPreviousDay": false,
         "bOncePerSlot": false,
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActivityLabel": "睡懒觉到中午",
+        "Alternatives": [],
+        "EndMinute": 720,
+        "NPCId": "100011",
+        "Name": "300032",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Interact"
+        },
+        "StartMinute": 0,
+        "TargetBinding": "HomeBed",
+        "TargetObjectTag": {
+          "TagName": "Interact.Bed"
+        },
+        "TargetScope": "Inherit",
+        "Weight": 1,
+        "bContinuesPreviousDay": false,
+        "bOncePerSlot": false,
+        "bStartNextOnSuccess": false,
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActivityLabel": "起床后四处溜达",
+        "Alternatives": [],
+        "EndMinute": 780,
+        "NPCId": "100011",
+        "Name": "300033",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Patrol"
+        },
+        "StartMinute": 720,
+        "TargetBinding": "None",
+        "TargetObjectTag": {
+          "TagName": "World.WalkPoint.Town"
+        },
+        "TargetScope": "Inherit",
+        "Weight": 1,
+        "bContinuesPreviousDay": false,
+        "bOncePerSlot": false,
+        "bStartNextOnSuccess": false,
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActivityLabel": "偷偷关上酒馆大门",
+        "Alternatives": [],
+        "EndMinute": 900,
+        "NPCId": "100011",
+        "Name": "300034",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.DoorControl"
+        },
+        "StartMinute": 780,
+        "TargetBinding": "偷偷关上酒馆大门",
+        "TargetObjectTag": {
+          "TagName": "Interact.TavernDoor"
+        },
+        "TargetScope": "Inherit",
+        "Weight": 1,
+        "bContinuesPreviousDay": false,
+        "bOncePerSlot": true,
+        "bStartNextOnSuccess": true,
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActivityLabel": "若无其事地闲逛",
+        "Alternatives": [],
+        "EndMinute": 1380,
+        "NPCId": "100011",
+        "Name": "300035",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Patrol"
+        },
+        "StartMinute": 900,
+        "TargetBinding": "None",
+        "TargetObjectTag": {
+          "TagName": "World.WalkPoint.Town"
+        },
+        "TargetScope": "Inherit",
+        "Weight": 1,
+        "bContinuesPreviousDay": false,
+        "bOncePerSlot": false,
+        "bStartNextOnSuccess": false,
+        "bUseOwnerFilter": false
+      },
+      {
+        "ActivityLabel": "睡懒觉到中午",
+        "Alternatives": [],
+        "EndMinute": 1440,
+        "NPCId": "100011",
+        "Name": "300036",
+        "RequiredAbilityTag": {
+          "TagName": "Ability.Interact"
+        },
+        "StartMinute": 1380,
+        "TargetBinding": "HomeBed",
+        "TargetObjectTag": {
+          "TagName": "Interact.Bed"
+        },
+        "TargetScope": "Inherit",
+        "Weight": 1,
+        "bContinuesPreviousDay": false,
+        "bOncePerSlot": false,
+        "bStartNextOnSuccess": false,
         "bUseOwnerFilter": false
       }
     ]

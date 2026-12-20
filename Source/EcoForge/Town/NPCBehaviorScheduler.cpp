@@ -364,7 +364,7 @@ void UNPCBehaviorSchedulerComponent::RecordDecision(int32 Minute, const FString&
 	Entry.Cause = Cause;
 	Entry.Decision = Winner;
 	Entry.PreviousActivity = Previous.ActivityLabel;
-	if (Winner.bBorrowed) Entry.BorrowStartMinute = Rows.FindChecked(Winner.WinningRowId).StartMinute;
+	if (Winner.bBorrowed || Winner.bEarlyStart) Entry.BorrowStartMinute = Rows.FindChecked(Winner.WinningRowId).StartMinute;
 
 	// A concrete failure belongs to the action that just stopped. A failed preflight or
 	// a notification about the same object is not evidence of who interrupted it.
@@ -391,6 +391,12 @@ void UNPCBehaviorSchedulerComponent::RecordDecision(int32 Minute, const FString&
 		Entry.Detail = Explanation.Detail;
 		if (bWasReaction || (bSamePeriod && Previous.WinningSource == ENPCSource::Schedule))
 			Entry.Transition = ENPCTransition::Interrupted;
+	}
+	else if (Winner.bEarlyStart)
+	{
+		if (bWasReaction) Entry.Cause = TEXT("反应结束，继续接续活动");
+		else if (!Previous.Context.OnceSlot.IsNone()) Entry.Cause = Previous.ActivityLabel + TEXT("完成");
+		else if (Previous.WinningSource == ENPCSource::None) Entry.Cause = TEXT("上一项已完成");
 	}
 	else if (bSamePeriod && Winner.WinningSource == ENPCSource::Schedule && !Winner.bBorrowed &&
 		(bWasReaction || Previous.bBorrowed || Previous.WinningSource == ENPCSource::None || Previous.ChoiceIndex != Winner.ChoiceIndex))
@@ -419,7 +425,7 @@ void UNPCBehaviorSchedulerComponent::LogFallback(const FNPCBehaviorDecision& Win
 		return;
 	}
 	const FString Destination = Winner.WinningSource == ENPCSource::None ? TEXT("等待重试") :
-		FString(Winner.bBorrowed ? TEXT("借用 ") : TEXT("改选 ")) + Winner.ActivityLabel + TEXT(" [") + Winner.WinningRowId.ToString() + TEXT("]");
+		FString(Winner.bEarlyStart ? TEXT("接续 ") : Winner.bBorrowed ? TEXT("借用 ") : TEXT("改选 ")) + Winner.ActivityLabel + TEXT(" [") + Winner.WinningRowId.ToString() + TEXT("]");
 	const FString& Detail = bFailure ? PendingFailure.Log : BlockedActivity;
 	// Fold the initial takeover and later "occupied" polls into the same incident.
 	const FString Key = Snapshot.ScheduleId.ToString() + TEXT("/") + BlockedActivity + TEXT("/") + Destination;
@@ -445,7 +451,7 @@ void UNPCBehaviorSchedulerComponent::BorrowLater(const TArray<FName>& Ids, const
 		const auto& Later = DB.Schedules[Id];
 		// A timed one-shot must not fire early as someone else's fallback.
 		if (Later.bOncePerSlot || Later.StartMinute < Block.EndMinute || Later.bContinuesPreviousDay || Id == LogicalId) continue;
-		SelectSchedule(Later, Id, Town->GetEnvironment().DayIndex, Winner, true);
+		SelectSchedule(Later, Id, Town->GetEnvironment().DayIndex, Winner, EScheduleUse::Borrowed);
 		if (Winner.WinningSource != ENPCSource::None)
 		{
 			Snapshot.ScheduleStatus = TEXT("借用 ") + TownTime::Format(Later.StartMinute) + TEXT(" ") + Winner.ActivityLabel;
@@ -459,9 +465,27 @@ void UNPCBehaviorSchedulerComponent::BorrowLater(const TArray<FName>& Ids, const
 	Snapshot.ScheduleChoice = Current;
 }
 
-void UNPCBehaviorSchedulerComponent::SelectSchedule(const FNPCScheduleRow& Block, FName LogicalId,
-	int32 Day, FNPCBehaviorDecision& Winner, bool bBorrowed, FDecisionExplanation* Explanation)
+void UNPCBehaviorSchedulerComponent::StartNextSlot(const TArray<FName>& Ids, int32 Index, FNPCBehaviorDecision& Winner)
 {
+	if (Winner.WinningSource != ENPCSource::None) return; // A reaction keeps priority.
+	const auto& DB = Town->GetDatabase();
+	const FName Next = DB.NextContinuousSlot(Ids, Index);
+	if (Next.IsNone()) return;
+	const auto& Following = DB.Schedules.FindChecked(Next);
+	// Roll once for the day on which the next activity actually starts, even before midnight.
+	const int32 NextDay = Town->GetEnvironment().DayIndex + (DB.Schedules[Ids[Index]].EndMinute == 1440 ? 1 : 0);
+	SelectSchedule(Following, Next, NextDay, Winner, EScheduleUse::AfterSuccess);
+	const FString At = TownTime::Format(Following.StartMinute);
+	if (Winner.bEarlyStart)
+		Snapshot.ScheduleStatus = TEXT("已完成 · 提前执行 ") + At + TEXT(" ") + Winner.ActivityLabel;
+	else
+		Snapshot.ScheduleStatus = TEXT("已完成 · 等待接续 ") + At + TEXT(" · ") + Snapshot.ScheduleStatus;
+}
+
+void UNPCBehaviorSchedulerComponent::SelectSchedule(const FNPCScheduleRow& Block, FName LogicalId,
+	int32 Day, FNPCBehaviorDecision& Winner, EScheduleUse Use, FDecisionExplanation* Explanation)
+{
+	const bool bBorrowed = Use == EScheduleUse::Borrowed;
 	const bool bReacting = Winner.WinningSource != ENPCSource::None;
 	auto Try = [&](int32 Index, FNPCBehaviorDecision& Candidate, FString& Reason, FDecisionExplanation* Failure = nullptr)
 	{
@@ -470,12 +494,13 @@ void UNPCBehaviorSchedulerComponent::SelectSchedule(const FNPCScheduleRow& Block
 		Candidate.WinningRowId = LogicalId;
 		Candidate.ChoiceIndex = Index;
 		Candidate.bBorrowed = bBorrowed;
+		Candidate.bEarlyStart = Use == EScheduleUse::AfterSuccess;
 		if (Block.bOncePerSlot)
 		{
 			Candidate.Context.OnceSlot = LogicalId;
 			Candidate.Context.OnceDay = Day;
 		}
-		if (!bBorrowed && !Activity.TargetBinding.IsNone())
+		if (Use == EScheduleUse::Normal && !Activity.TargetBinding.IsNone())
 			Candidate.Context.Duty = {Snapshot.ScheduleId, Index};
 		Candidate.AbilityTag = Activity.RequiredAbilityTag;
 		Candidate.ActivityLabel = Activity.ActivityLabel;
@@ -650,8 +675,9 @@ void UNPCBehaviorSchedulerComponent::EvaluateNow(const FString& Cause)
 	Snapshot.ScheduleStatus = TEXT("无日程");
 	if (const auto* Ids = DB.ScheduleIds.Find(NPC->NPCId))
 	{
-		for (FName Id : *Ids)
+		for (int32 Index = 0; Index < Ids->Num(); ++Index)
 		{
+			const FName Id = (*Ids)[Index];
 			const auto& Row = DB.Schedules[Id];
 			if (!TownTime::Contains(Minute, Row.StartMinute, Row.EndMinute)) continue;
 			Snapshot.ScheduleId = Id;
@@ -660,17 +686,22 @@ void UNPCBehaviorSchedulerComponent::EvaluateNow(const FString& Cause)
 			const int32* CompletedDay = Row.bOncePerSlot ? CompletedSlots.Find(LogicalId) : nullptr;
 			if (CompletedDay && *CompletedDay == Day)
 			{
-				// No fallback after success. A reaction already selected above can still run.
 				bSlotCompleted = true;
 				Snapshot.ScheduleStatus = TEXT("本时段已完成");
+				if (Row.bStartNextOnSuccess)
+					StartNextSlot(*Ids, Index, Winner);
 				break;
 			}
-			SelectSchedule(Row, LogicalId, Day, Winner, false, &Explanation);
+			SelectSchedule(Row, LogicalId, Day, Winner, EScheduleUse::Normal, &Explanation);
 			if (Winner.WinningSource == ENPCSource::None)
 			{
 				const int32 Attempt = FMath::Max(0, Snapshot.ScheduleChoice);
 				BlockedActivity = Row.Activity(Attempt).ActivityLabel + TEXT(" [") + LogicalId.ToString() + TEXT("] · ") + Snapshot.ScheduleStatus;
-				BorrowLater(*Ids, Row, LogicalId, Winner);
+				// A success-gated next activity must not run via the failure path.
+				if (Row.bStartNextOnSuccess)
+					Snapshot.ScheduleStatus = TEXT("尚未完成 · 等待重试 · ") + Snapshot.ScheduleStatus;
+				else
+					BorrowLater(*Ids, Row, LogicalId, Winner);
 			}
 			else if (Winner.WinningSource == ENPCSource::Schedule && !Snapshot.FallbackReason.IsEmpty() &&
 				(Snapshot.ScheduleStatus == TEXT("改选") || !LastWarning.IsEmpty()))
@@ -708,6 +739,11 @@ void UNPCBehaviorSchedulerComponent::EvaluateNow(const FString& Cause)
 				ReportFailure(TEXT("开始时条件已变更"));
 			}
 		}
+	}
+	else if (Snapshot.Current.bEarlyStart != Winner.bEarlyStart)
+	{
+		// Same continuous action at the real boundary. Keep its navigation/animation in progress.
+		Snapshot.Current.bEarlyStart = Winner.bEarlyStart;
 	}
 	if (bChanged || bInactive || Snapshot.Abilities.IsEmpty() || ObservedStates != Abilities->GetActiveStateTags())
 	{

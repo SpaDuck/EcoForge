@@ -237,5 +237,22 @@
       "300030",
       "300031"
     ]
+  },
+  {
+    "BaseScheduleTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCSchedules.DT_NPCSchedules",
+    "DisplayName": "捣蛋鬼皮皮",
+    "IdentityRowId": "200011",
+    "IdentityTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCIdentities.DT_NPCIdentities",
+    "Name": "100011",
+    "ReactionLibraryTable": "/Game/EcoForge/DataTown/SlotA/DT_NPCReactions.DT_NPCReactions",
+    "ReactionRowIds": [],
+    "Reactions": [],
+    "ScheduleRowIds": [
+      "300032",
+      "300033",
+      "300034",
+      "300035",
+      "300036"
+    ]
   }
 ]

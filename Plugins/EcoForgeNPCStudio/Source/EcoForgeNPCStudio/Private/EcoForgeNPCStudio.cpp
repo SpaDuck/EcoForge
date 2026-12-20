@@ -10,6 +10,7 @@
 #include "AbilityStudio.h"
 #include "BehaviorPreview.h"
 #include "StudioReview.h"
+#include "StudioDialogue.h"
 #include "TownScopeOptions.h"
 #include "Town/TownWorldObject.h"
 #include "Town/TownProgram.h"
@@ -75,6 +76,16 @@ static bool OncePerSlot(const Obj& Block)
 	bool bOnce=false;
 	return Block->TryGetBoolField(TEXT("oncePerSlot"),bOnce) && bOnce;
 }
+static bool StartsNext(const Obj& Block)
+{
+	bool bNext=false;
+	return OncePerSlot(Block) && Block->TryGetBoolField(TEXT("startNextOnSuccess"),bNext) && bNext;
+}
+static void SetSingle(const Obj& Block,bool On)
+{
+	Block->SetBoolField(TEXT("oncePerSlot"),On);
+	if (!On) Block->RemoveField(TEXT("startNextOnSuccess"));
+}
 static TArray<Obj> ScheduleChoices(const Obj& Block)
 {
 	TArray<Obj> Items{Block};
@@ -102,7 +113,7 @@ static FAbilityText DescribeAbility(const FString& Tag, const FNPCAbilityDefinit
 		{TEXT("Ability.Patrol"), {TEXT("多点巡逻"), TEXT("在同类点位间轮流移动并短暂停留，适合巡逻或散步。"), {}}},
 		{TEXT("Ability.Combat"), {TEXT("战斗"), TEXT("接近并攻击符合敌我和本轮攻城规则的目标。"), {}}},
 		{TEXT("Ability.ServeCustomer"), {TEXT("招待顾客"), TEXT("走向等候服务的顾客，完成服务并回应。"), {}}},
-		{TEXT("Ability.DoorControl"), {TEXT("开关门"), TEXT("走到门边，按开门或关门反应操作门。"), {}}},
+		{TEXT("Ability.DoorControl"), {TEXT("开关门"), TEXT("走到门边操作。日程默认关门，开门反应才开门。"), {}}},
 		{TEXT("Ability.Disguise"), {TEXT("阵营伪装"), TEXT("让指定阵营视自己为友方，保留真实阵营。"), {}}},
 		{TEXT("Ability.GoHomeAndSleep"), {TEXT("回家睡觉"), {}, {}}}
 	};
@@ -182,7 +193,7 @@ static void AppendChoice(const Obj& Block)
 	if (Block->TryGetArrayField(TEXT("alternatives"),Current)) Extra=*Current;
 	Obj New=MakeShared<FJsonObject>();
 	for (const auto& Pair:Block->Values)
-		if (Pair.Key!=TEXT("start") && Pair.Key!=TEXT("end") && Pair.Key!=TEXT("alternatives") && Pair.Key!=TEXT("oncePerSlot"))
+		if (Pair.Key!=TEXT("start") && Pair.Key!=TEXT("end") && Pair.Key!=TEXT("alternatives") && Pair.Key!=TEXT("oncePerSlot") && Pair.Key!=TEXT("startNextOnSuccess"))
 			New->SetField(Pair.Key,Pair.Value);
 	if (!Block->HasField(TEXT("weight"))) Block->SetNumberField(TEXT("weight"),1);
 	New->SetNumberField(TEXT("weight"),1);
@@ -284,7 +295,7 @@ class SStudio : public SCompoundWidget
 public:
 	SLATE_BEGIN_ARGS(SStudio) {}
 	SLATE_END_ARGS()
-	bool CanClose() const { return Discard(); }
+	bool CanClose() const { return !Busy() && Discard(); }
 	virtual ~SStudio() override
 	{
 		if (Proc.IsValid()) FPlatformProcess::CloseProc(Proc);
@@ -336,11 +347,16 @@ public:
 							[MakeStudioPrompt(Prompt,Txt(TEXT("描述新 NPC 或对所选配置的修改要求…")))]
 							+ SHorizontalBox::Slot().AutoWidth().Padding(5,0)
 							[Choice(Provider,{TEXT("codex"),TEXT("openai"),TEXT("mock")},[this](FString S){Provider=S;})]
-							+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).ToolTipText(Txt(TEXT("在线草稿会额外调用一次独立复评。复评未完成或有明确缺项时禁止采用。离线模板不调用模型。")))
+							+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).ToolTipText(Txt(TEXT("从顶部描述重新开始。在线生成后，可在回复下方继续修改。每份新候选都要独立复评。离线模板不调用模型。")))
 								[Button(TEXT("生成草稿"),[this]{Start(TEXT("generate"));})]]
 						]
 						+ SVerticalBox::Slot().FillHeight(1).Padding(8,6)
 						[SAssignNew(ResponseBox,SScrollBox).Visibility_Lambda([this]{return Reviewing?EVisibility::Visible:EVisibility::Collapsed;})]
+						+ SVerticalBox::Slot().AutoHeight().Padding(8,4)
+						[SAssignNew(Dialogue,SStudioDialogue)
+							.Visibility_Lambda([this]{return Reviewing && Dialogue->HasThread()?EVisibility::Visible:EVisibility::Collapsed;})
+							.OnRevise(this,&SStudio::Revise)
+							.OnRestart(this,&SStudio::NewConversation)]
 						+ SVerticalBox::Slot().AutoHeight().Padding(8,4)
 						[SAssignNew(ResponseActions,SHorizontalBox).Visibility_Lambda([this]{return Reviewing?EVisibility::Visible:EVisibility::Collapsed;})]
 						+ SVerticalBox::Slot().FillHeight(1).Padding(8,6)
@@ -376,6 +392,9 @@ private:
 	TSharedPtr<SWrapBox> AbilityOptions;
 	TMap<FString,FAbilityText> AbilityText;
 	TSharedPtr<SMultiLineEditableText> Prompt;
+	TSharedPtr<SStudioDialogue> Dialogue;
+	bool bContinuing=false;
+	FString LastProvider;
 	Obj Catalog, Unit, Library, LastResponse;
 	FString LastPrompt;
 	bool Reviewing=false, Pending=false, bMayAdopt=false;
@@ -526,12 +545,36 @@ private:
 				if (Choices.Num()>1) Body+=Share(Row,Choice)+TEXT("   ");
 				Body+=Str(Choice,TEXT("activityLabel"))+TEXT("   →   ")+Explain(Choice,bSingle);
 			}
+			if (bSingle)
+			{
+				if (!StartsNext(Row)) Body+=TEXT("\n成功后 · 等待本时段结束");
+				else
+				{
+					int32 End=-1;
+					Obj Next;
+					if (Row->TryGetNumberField(TEXT("end"),End) && End>=0 && End<=1440)
+						for (const auto& Other:Schedule)
+						{
+							int32 Start=-1;
+							if (Other->AsObject()!=Row && Other->AsObject()->TryGetNumberField(TEXT("start"),Start) && Start==End%1440)
+							{ Next=Other->AsObject(); break; }
+						}
+					if (Next && !OncePerSlot(Next))
+					{
+						TArray<FString> Labels;
+						for (const auto& A:ScheduleChoices(Next)) Labels.Add(Str(A,TEXT("activityLabel")));
+						Body+=TEXT("\n成功后 · 提前执行 ")+Period(Next,false)+TEXT("  ")+FString::Join(Labels,TEXT(" / "));
+						Body+=TEXT("\n本段未成功时等待重试。接续被打断后不会重做已完成的活动。");
+					}
+					else Report.Warn(TEXT("提前接续需要紧邻的持续时段，请检查时间或下一段的单次设置。"));
+				}
+			}
 			Report.Add(Time,Body);
 		}
 		if (Schedule.IsEmpty()) Report.Warn(TEXT("当前没有基础日程。"));
 		if (bWeighted) Report.Add(TEXT("同一时段只选一项"),TEXT("百分比是首次抽取的权重占比。反应打断后保留选择，不可用时在其余可用项中按权重改选。"),ETone::Detail);
-		if (bOnce) Report.Add(TEXT("单次按整个时段计算"),TEXT("成功后本段不再启动或借用日程，反应仍可触发。中断或失败可重试，跨午夜仍算同一段。"),ETone::Detail);
-		Report.Add(TEXT("资源被占或执行失败"),TEXT("本段活动均不可用时，依次尝试借用当天后续的持续日程，跳过单次时段。原日程恢复可用后重新评估。"),ETone::Detail);
+		if (bOnce) Report.Add(TEXT("单次按整个时段计算"),TEXT("以整项能力成功结束计次。成功前中断或失败可重试。所有候选共用一次，跨午夜仍算同一段。反应仍可触发。"),ETone::Detail);
+		Report.Add(TEXT("资源被占或执行失败"),TEXT("一般会借用当天后续的持续日程，跳过单次时段。设置提前接续的单次时段，成功前只重试本段。"),ETone::Detail);
 
 		const auto Ids=Strings(D,TEXT("reactionIds"));
 		const auto Paused=Strings(Source,TEXT("paused"));
@@ -571,12 +614,23 @@ private:
 	bool Busy() const { return Proc.IsValid(); }
 	bool Discard() const
 	{
-		return (!Dirty && !Pending) || FMessageDialog::Open(EAppMsgType::YesNo,Txt(TEXT("放弃未发布的草稿和待选方案？"))) == EAppReturnType::Yes;
+		return (!Dirty && !Pending && !(Dialogue && Dialogue->HasInput())) || FMessageDialog::Open(EAppMsgType::YesNo,Txt(TEXT("放弃未发布的草稿和待选方案？"))) == EAppReturnType::Yes;
 	}
 	void Note(FString Message, bool Error=false) { Status=MoveTemp(Message); Failed=Error; }
+	void Revise() { Start(TEXT("generate"),true); }
+	void NewConversation()
+	{
+		if (Busy()) return;
+		LeaveResponse(false);
+		Dialogue->Reset();
+		LastResponse.Reset(); LastPrompt.Reset(); LastProvider.Reset();
+		GeneratedBehavior.Lines.Reset();
+		Prompt->SetText(FText::GetEmpty());
+		Note(TEXT("已开始新对话。编辑区未改变。"));
+	}
 	void LeaveResponse(bool Adopt)
 	{
-		if (!Reviewing || (Adopt && (!Pending || !bMayAdopt))) return;
+		if (Busy() || !Reviewing || (Adopt && (!Pending || !bMayAdopt || Dialogue->HasInput()))) return;
 		Reviewing=Pending=false;
 		Behavior->Refresh(true);
 		if (Adopt)
@@ -590,7 +644,7 @@ private:
 			Form->ScrollToStart();
 			Note(TEXT("已采用方案，尚未发布。请复核后再导入 UE。"));
 		}
-		else Note(TEXT("原草稿未变。可以修改描述后再次生成。"));
+		else Note(Dialogue->HasThread()?TEXT("原草稿未变。查看上次回复可继续对话，顶部生成会重新开始。"):TEXT("原草稿未变。可以修改描述后再次生成。"));
 	}
 	// The toolbar only opens the tab. A reply action carries its own immutable
 	// ability brief, even when the designer reopens history after editing the NPC.
@@ -655,6 +709,7 @@ private:
 	void ShowResponse(bool Fresh)
 	{
 		if (!LastResponse) return;
+		Dialogue->SetResponse(LastResponse);
 		const Obj Reply=LastResponse->GetObjectField(TEXT("reply"));
 		const FString Match=Str(Reply,TEXT("status"));
 		const bool HasDraft=LastResponse->GetBoolField(TEXT("ok")) &&
@@ -695,6 +750,8 @@ private:
 			ResponseBox->AddSlot().Padding(0,3)[SNew(STextBlock).Text(Txt(S)).AutoWrapText(true)];
 		};
 		Line(TEXT("原始需求   ·   ")+LastPrompt);
+		const auto Revision=Dialogue->UpdateText(LastResponse);
+		if (!Revision.IsEmpty()) Line(Revision);
 		auto Group=[this,&Line,&Reply](const TCHAR* Field,const TCHAR* Label,FLinearColor Color)
 		{
 			const auto Items=Strings(Reply,Field);
@@ -759,14 +816,14 @@ private:
 		if (Pending)
 		{
 			ResponseActions->AddSlot().AutoWidth().Padding(8,0,0,0)
-			[SNew(SBox).IsEnabled(bMayAdopt)[Button(
+			[SNew(SBox).IsEnabled_Lambda([this]{return bMayAdopt && !Dialogue->HasInput();})[Button(
 				!bMayAdopt?TEXT("禁止采用"):Dirty?TEXT("采用并替换当前草稿"):TEXT("采用草稿"),
 				[this]{LeaveResponse(true);},false,true)]];
 		}
-		if (!Fresh) Note(TEXT("上次生成时的回复，后续手动编辑不包含在内。"));
+		if (!Fresh) Note(TEXT("上次生成快照，不含后续手动编辑。"));
 		else if (!HasDraft) Note(TEXT("未生成可用方案，原草稿已保留。"),true);
 		else if (!bMayAdopt) Note(Peer.Message+TEXT(" 原草稿已保留。"),true);
-		else Note(Dirty?TEXT("根据已发布数据生成。采用后会替换未发布的修改。"):TEXT("预览中，采用后仍需手动发布。"));
+		else Note(Dirty?TEXT("采用后会替换编辑区未发布的修改。"):TEXT("预览中，采用后仍需手动发布。"));
 	}
 	Widget Title(FString S)
 	{
@@ -804,8 +861,9 @@ private:
 	}
 	void Select(Obj Entry, bool New)
 	{
+		Dialogue->Reset();
 		LastResponse.Reset();
-		LastPrompt.Reset();
+		LastPrompt.Reset(); LastProvider.Reset();
 		Reviewing=Pending=false;
 		GeneratedBehavior.Lines.Reset();
 		Behavior->Refresh(true);
@@ -1606,8 +1664,10 @@ private:
 			+ SHorizontalBox::Slot().AutoWidth()[Button(TEXT("复制为新 NPC"),[this]{
 				const FString Next=Str(Catalog->GetObjectField(TEXT("blank")),TEXT("id"));
 				if (Str(Unit,TEXT("id"))==Next) { Note(TEXT("当前为新建草稿，请先发布。"),true); return; }
-				LastResponse.Reset();
+				Dialogue->Reset();
+				LastResponse.Reset(); LastProvider.Reset();
 				LastPrompt.Reset();
+				Prompt->SetText(FText::GetEmpty());
 				Unit->SetStringField(TEXT("id"),Next);
 				Obj Draft=Unit->GetObjectField(TEXT("draft"));
 				Draft->SetStringField(TEXT("displayName"),Str(Draft,TEXT("displayName"))+TEXT(" · 副本"));
@@ -1683,14 +1743,27 @@ private:
 				+ SHorizontalBox::Slot().AutoWidth().Padding(7,2)[SNew(STextBlock).Text(Txt(TEXT("至")))]
 				+ SHorizontalBox::Slot().FillWidth(1)[Field(Item,TEXT("end"),true)]
 				+ SHorizontalBox::Slot().AutoWidth().Padding(8,0,2,0).VAlign(VAlign_Center)
-				[SNew(SBox).ToolTipText(Txt(TEXT("默认持续执行。勾选后，本时段任一候选成功完成即待命，仍响应事件。失败或打断可以重试，跨午夜算同一时段。")))
-					[Check(TEXT("每时段只执行一次"),OncePerSlot(Item),[Item](bool On){ Item->SetBoolField(TEXT("oncePerSlot"),On); })]]
+				[SNew(SBox).ToolTipText(Txt(TEXT("默认持续执行。勾选后可设置完成后等待或提前执行下一段。失败或打断可重试，跨午夜算同一时段。")))
+					[Check(TEXT("每时段只执行一次"),OncePerSlot(Item),[this,Item](bool On){ SetSingle(Item,On); Refresh(); })]]
 				+ SHorizontalBox::Slot().AutoWidth().Padding(6,0)[Button(TEXT("＋ 添加候选活动"),[this,Item]{
 					AppendChoice(Item); Changed(); Refresh();
 				})]
 				+ SHorizontalBox::Slot().AutoWidth()[Button(TEXT("移除时段"),[this,D,I]{
 					Values A=D->GetArrayField(TEXT("schedule")); A.RemoveAt(I); D->SetArrayField(TEXT("schedule"),A); Changed(); Refresh();
 				})]);
+			if (OncePerSlot(Item))
+			{
+				const FString Wait=TEXT("等待本时段结束"), Next=TEXT("提前执行下一段");
+				Row(TEXT("完成后"),SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().AutoWidth()[Choice(StartsNext(Item)?Next:Wait,{Wait,Next},[this,Item,Next](FString Value){
+						Item->SetBoolField(TEXT("startNextOnSuccess"),Value==Next);
+						Changed();
+					})]
+					+ SHorizontalBox::Slot().FillWidth(1).Padding(10,0).VAlign(VAlign_Center)
+					[SNew(STextBlock).AutoWrapText(true).Text_Lambda([Item]{return Txt(StartsNext(Item)?
+						TEXT("成功后立即接续紧邻的持续时段。未成功先重试，到点照常换段。"):
+						TEXT("成功后待命至本段结束，仍可响应事件。"));})]);
+			}
 			const auto Items=ScheduleChoices(Item);
 			if (Items.Num()>1) Row(TEXT("概率日程"),SNew(STextBlock)
 				.Text(Txt(TEXT("同一时段只选一项。填写相对权重，遇到反应打断时保留选择。"))).AutoWrapText(true));
@@ -1782,9 +1855,18 @@ private:
 		Changed();
 		Refresh();
 	}
-	void Start(FString Action)
+	void Start(FString Action, bool bRevision=false)
 	{
-		if (Busy() || Reviewing || (Action!=TEXT("load") && !Unit)) return;
+		if (Busy() || Reviewing!=bRevision || (Action!=TEXT("load") && !Unit)) return;
+		if (bRevision)
+		{
+			if (Action!=TEXT("generate") || !Dialogue->HasInput()) return;
+			if (Provider!=LastProvider || Provider==TEXT("mock"))
+			{
+				Note(TEXT("模型服务已切换。请返回编辑区换回原服务，或开始新对话。"),true);
+				return;
+			}
+		}
 		if (Action==TEXT("validate") || Action==TEXT("publish"))
 		{
 			int32 BlockNumber=0;
@@ -1814,11 +1896,16 @@ private:
 		if (Catalog) Request->SetStringField(TEXT("base"),Str(Catalog,TEXT("batch")));
 		if (Op==TEXT("generate"))
 		{
-			FString Input=Prompt->GetText().ToString().TrimStartAndEnd();
-			if (Input.IsEmpty()) { Note(TEXT("请先输入人物设定。"),true); return; }
-			LastResponse.Reset();
-			LastPrompt=Input;
-			Request->SetStringField(TEXT("prompt"),Input);
+			if (bRevision)
+			{
+				if (!Dialogue->Prepare(Request.ToSharedRef())) return;
+			}
+			else
+			{
+				const FString Input=Prompt->GetText().ToString().TrimStartAndEnd();
+				if (Input.IsEmpty()) { Note(TEXT("请先输入人物设定。"),true); return; }
+				Request->SetStringField(TEXT("prompt"),Input);
+			}
 			Request->SetStringField(TEXT("provider"),Provider);
 			Request->SetStringField(TEXT("faction"),Str(Unit->GetObjectField(TEXT("draft")),TEXT("faction")));
 		}
@@ -1839,7 +1926,9 @@ private:
 		const FString Args=FString::Printf(TEXT("-B -X utf8 \"%s\" \"%s\""),*(Root/TEXT("editor_studio.py")),*Dir);
 		Proc=FPlatformProcess::CreateProc(*Python,*Args,false,true,true,nullptr,0,*Root,nullptr);
 		if (!Busy()) { Note(TEXT("Python 启动失败。"),true); return; }
-		Note(Op==TEXT("generate")?TEXT("生成并校验中，请稍候…"):TEXT("正在读取并校验数据…"));
+		bContinuing=bRevision;
+		Note(bRevision?TEXT("正在修改上一版方案，当前编辑内容保留…"):
+			Op==TEXT("generate")?TEXT("生成并校验中，请稍候…"):TEXT("正在读取并校验数据…"));
 		RegisterActiveTimer(.12f,FWidgetActiveTimerDelegate::CreateSP(this,&SStudio::Poll));
 	}
 	EActiveTimerReturnType Poll(double, float)
@@ -1859,6 +1948,16 @@ private:
 		if (Code!=0 || !Result) Note(TEXT("工作进程未返回数据，请检查 Python 环境及依赖。"),true);
 		else if (Op==TEXT("generate") && Result->HasTypedField<EJson::Object>(TEXT("reply")))
 		{
+			if (bContinuing && !Result->HasTypedField<EJson::Object>(TEXT("conversation")))
+			{
+				Note(TEXT("续改未返回对话记录，已保留上一版和补充内容。"),true);
+				return EActiveTimerReturnType::Stop;
+			}
+			if (!bContinuing)
+			{
+				LastPrompt=Prompt->GetText().ToString().TrimStartAndEnd();
+				LastProvider=Provider;
+			}
 			LastResponse=Result;
 			if (Result->HasTypedField<EJson::Object>(TEXT("visualMeshes")))
 				Catalog->SetObjectField(TEXT("visualMeshes"),Result->GetObjectField(TEXT("visualMeshes")));
@@ -2030,6 +2129,7 @@ class FStudioCheck : public IAutomationLatentCommand
 		Block->SetStringField(TEXT("requiredAbility"),TEXT("Ability.Move"));
 		Block->SetNumberField(TEXT("weight"),7);
 		Block->SetBoolField(TEXT("oncePerSlot"),true);
+		Block->SetBoolField(TEXT("startNextOnSuccess"),true);
 		AppendChoice(Block);
 		const auto Alt=ScheduleChoices(Block).Last();
 		Alt->SetNumberField(TEXT("weight"),3);
@@ -2044,7 +2144,12 @@ class FStudioCheck : public IAutomationLatentCommand
 		Test->TestTrue(TEXT("Use data and program, not the activity's name"),Preview.Contains(TEXT("前往一个点")) &&
 			Preview.Contains(TEXT("PatrolPoint")) && Preview.Contains(TEXT("70.0%")) && Preview.Contains(TEXT("30.0%")) &&
 			Preview.Contains(TEXT("每时段一次")) && Preview.Contains(TEXT("次日")) && Preview.Contains(TEXT("HomeBed")));
+		Test->TestTrue(TEXT("Preview identifies early continuation and its real target"),
+			Preview.Contains(TEXT("成功后 · 提前执行")) && Preview.Contains(Str(Night,TEXT("activityLabel"))));
 		Test->TestEqual(TEXT("Reading a preview is side effect free"),Encode(Copy),Before);
+		SetSingle(Night,true);
+		Test->TestTrue(TEXT("A second single slot cannot be pre-started"),Read().Contains(TEXT("提前接续需要")));
+		SetSingle(Night,false);
 		Block->SetStringField(TEXT("start"),TEXT(""));
 		Block->SetStringField(TEXT("weight"),TEXT("-"));
 		Put(Character,TEXT("specialAbilities"),{});
@@ -2083,11 +2188,15 @@ class FStudioCheck : public IAutomationLatentCommand
 		CheckBehaviorReport();
 		Test->TestFalse(TEXT("New blocks default to continuous execution"),OncePerSlot(Work));
 		const Obj TestBlock=Decode(Encode(Work));
-		TestBlock->SetBoolField(TEXT("oncePerSlot"),true);
+		SetSingle(TestBlock,true);
+		TestBlock->SetBoolField(TEXT("startNextOnSuccess"),true);
 		AppendChoice(TestBlock);
+		Test->TestFalse(TEXT("Only the time block owns continuation"),ScheduleChoices(TestBlock).Last()->HasField(TEXT("startNextOnSuccess")));
 		Test->TestFalse(TEXT("Only the time block owns the switch"),ScheduleChoices(TestBlock).Last()->HasField(TEXT("oncePerSlot")));
 		RemoveChoice(TestBlock,0);
-		Test->TestTrue(TEXT("Promotion preserves the time block switch"),OncePerSlot(TestBlock));
+		Test->TestTrue(TEXT("Promotion preserves the time block switch"),OncePerSlot(TestBlock) && StartsNext(TestBlock));
+		SetSingle(TestBlock,false);
+		Test->TestFalse(TEXT("Turning off once clears continuation"),TestBlock->HasField(TEXT("startNextOnSuccess")));
 		TestBlock->SetStringField(TEXT("requiredAbility"),Future);
 		Action.Op="FindNPC"; Action.Arg=TEXT("100001"); Action.Seconds=0;
 		Panel->AbilityText.Add(Future,DescribeAbility(Future,&Custom));

@@ -211,6 +211,9 @@ struct ECOFORGE_API FNPCScheduleRow : public FNPCScheduleActivity
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Town") int32 EndMinute = 1440;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Town", meta=(TitleProperty="ActivityLabel")) TArray<FNPCScheduleActivity> Alternatives;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Town", meta=(DisplayName="每时段只执行一次")) bool bOncePerSlot = false;
+	// A completed one-shot may start the next continuous block early. Do not confer its shift priority.
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Town", meta=(DisplayName="成功后提前执行下一段", EditCondition="bOncePerSlot", EditConditionHides))
+	bool bStartNextOnSuccess = false;
 	// Morning half of a split overnight block sharing its roll or completion with the evening.
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Town") bool bContinuesPreviousDay = false;
 
@@ -293,6 +296,7 @@ struct FNPCBehaviorDecision
 	FName WinningRowId;
 	int32 ChoiceIndex = 0;
 	bool bBorrowed = false;
+	bool bEarlyStart = false;
 	bool bTemporaryBlock = false;
 	FGameplayTag AbilityTag;
 	FNPCAbilityContext Context;
@@ -302,6 +306,8 @@ struct FNPCBehaviorDecision
 	{
 		return WinningSource == Other.WinningSource && WinningRowId == Other.WinningRowId && ChoiceIndex == Other.ChoiceIndex &&
 			bBorrowed == Other.bBorrowed && Context.RaidBox == Other.Context.RaidBox &&
+			// At the actual shift boundary only an acquired/lost duty requires restarting an early action.
+			(bEarlyStart == Other.bEarlyStart || Context.Duty.Row == Other.Context.Duty.Row) &&
 			Context.OnceSlot == Other.Context.OnceSlot && Context.OnceDay == Other.Context.OnceDay &&
 			Context.RaidRound == Other.Context.RaidRound && Context.bRaider == Other.Context.bRaider &&
 			Context.TargetScope == Other.Context.TargetScope && Context.TargetId == Other.Context.TargetId && Context.TargetObject == Other.Context.TargetObject &&

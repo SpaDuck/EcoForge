@@ -34,7 +34,10 @@
 
 namespace
 {
-	constexpr int32 ResidentCount = 20; // Amber (including the town crier) and Jade.
+	constexpr int32 AmberCount = 13; // Includes the town crier and Pipi.
+	constexpr int32 ResidentCount = AmberCount + 8; // Jade stays loaded with Amber.
+	constexpr int32 BaseObjects = 66;
+	constexpr int32 TotalObjects = BaseObjects + 28; // Frost stays indexed while unloaded.
 	// Opt-in only. Render from the cameras authored into the map, without debug labels.
 	bool TwinfordPhoto(ACameraActor& Camera, const FString& Filename)
 	{
@@ -93,7 +96,7 @@ namespace
 			{
 				bChecked = true;
 				Test->TestEqual(TEXT("Roster"),Town->GetNPCs().Num(),ResidentCount);
-				Test->TestEqual(TEXT("Target records"),Town->GetObjectIndex().Num(),93);
+				Test->TestEqual(TEXT("Target records"),Town->GetObjectIndex().Num(),TotalObjects);
 				Test->TestEqual(TEXT("Doors"),Doors.Num(),3);
 				const auto Indoor = FGameplayTag::RequestGameplayTag("Area.Indoor");
 				for (const auto* Seat : Seats)
@@ -113,7 +116,7 @@ namespace
 				if (!Test->TestTrue(TEXT("Separate town roots"),Amber.IsValid() && Jade.IsValid() &&
 					Amber!=Jade)) return true;
 				Test->TestFalse(TEXT("No leftover physical event boxes"),bool(TActorIterator<ATownEventBox>(World)));
-				int32 West = 0, Announcers = 0;
+				int32 West = 0, Announcers = 0, Pranksters = 0;
 				TSet<FGuid> PrivateObjects, LocalSeats;
 				for (const auto& Ref : Town->GetNPCs())
 				{
@@ -124,6 +127,16 @@ namespace
 					const auto* Box = NPC->Scheduler->GetEventBox();
 					Test->TestTrue(TEXT("Birth place resolves across levels"),Box && Box->RootBox()==(bWest ? Amber.Get() : Jade.Get())
 						&& Box->GetOwner()->GetLevel()!=NPC->BirthLevel.Get());
+					if (NPC->NPCId == TEXT("100011"))
+					{
+						++Pranksters;
+						const auto* Bed = Town->FindInstance(NPC->BindingIds.FindRef(TEXT("HomeBed")));
+						const auto* Door = Town->FindInstance(NPC->BindingIds.FindRef(TEXT("偷偷关上酒馆大门")));
+						Test->TestTrue(TEXT("Pipi has a bed and a specific tavern door across levels in Amber"),
+							bWest && Town->BoxFor(*NPC)==Amber.Get() && Bed && Bed->ObjectTag==Interact_Bed &&
+							Door && Door->ObjectTag==Interact_TavernDoor && Door->GetActorLocation().Y<0 &&
+							Bed->GetLevel()!=NPC->BirthLevel.Get() && Door->GetLevel()!=NPC->BirthLevel.Get());
+					}
 					for (const auto& Binding : NPC->BindingIds)
 					{
 						auto* Object = Town->FindInstance(Binding.Value);
@@ -136,6 +149,8 @@ namespace
 								Object->GetLevel()!=NPC->BirthLevel.Get());
 							continue;
 						}
+						// The tavern door is public even though Pipi targets it by instance.
+						if (NPC->NPCId==TEXT("100011") && Binding.Key==TEXT("偷偷关上酒馆大门")) continue;
 						Test->TestTrue(TEXT("Unique personal target on correct bank"),Object &&
 							(Object->GetActorLocation().Y < 0)==bWest && !PrivateObjects.Contains(Binding.Value));
 						PrivateObjects.Add(Binding.Value);
@@ -154,9 +169,10 @@ namespace
 							Seat->GetLevel()!=NPC->BirthLevel.Get());
 					}
 				}
-				Test->TestEqual(TEXT("Amber residents and camp"),West,12);
+				Test->TestEqual(TEXT("Amber residents and camp"),West,AmberCount);
 				Test->TestEqual(TEXT("One crier in Amber"),Announcers,1);
-				Test->TestEqual(TEXT("13 beds and two forges"),PrivateObjects.Num(),15);
+				Test->TestEqual(TEXT("One Pipi in Amber"),Pranksters,1);
+				Test->TestEqual(TEXT("14 beds and two forges"),PrivateObjects.Num(),16);
 				Test->TestEqual(TEXT("No overlapping service areas"),LocalSeats.Num(),12);
 				auto* Route = UNavigationSystemV1::FindPathToLocationSynchronously(World,FVector(0,-3800,6),FVector(0,3800,6));
 				Test->TestTrue(TEXT("Bridge survives reload"),Route && Route->IsValid() && !Route->IsPartial());
@@ -346,7 +362,7 @@ namespace
 			{
 				if (Elapsed<1. || Town->GetNPCs().Num()!=ResidentCount || !Zone->IsUnloaded()) return false;
 				Test->TestTrue(TEXT("Remote town uses only LD and NPC"),Zone->LogicLevel.IsNone() && Zone->Status().EndsWith(TEXT("0/2")));
-				Test->TestEqual(TEXT("Full offline index"),Town->GetObjectIndex().Num(),93);
+				Test->TestEqual(TEXT("Full offline index"),Town->GetObjectIndex().Num(),TotalObjects);
 				Test->TestTrue(TEXT("GM travel buttons and initial unloaded status"),HasTravelControls(World));
 				OriginalRoot=Town->GMBox();
 				if (!Test->TestTrue(TEXT("Travel to real landing"),Near())) return true;
@@ -393,7 +409,7 @@ namespace
 						Box && Box->RootBox()==Root && It->PublicState.bHasLocalEvents);
 					if (It->ObjectTag==TownTags::Interact_TavernSeat) ++Seats;
 				}
-				Test->TestEqual(TEXT("Three-town live objects"),Live,93);
+				Test->TestEqual(TEXT("Three-town live objects"),Live,TotalObjects);
 				Test->TestEqual(TEXT("Remote objects"),Current.Num(),28);
 				Test->TestEqual(TEXT("Remote seats"),Seats,4);
 				if (!Cycles) IDs=Current;
@@ -476,7 +492,7 @@ namespace
 				for (TActorIterator<ATownAIController> It(World); It; ++It) ++Controllers;
 				Test->TestEqual(TEXT("No stale spawners"),Town->GetNPCs().Num(),ResidentCount);
 				Test->TestEqual(TEXT("No stale controllers"),Controllers,ResidentCount);
-				Test->TestEqual(TEXT("Only base objects remain"),Live,65);
+				Test->TestEqual(TEXT("Only base objects remain"),Live,BaseObjects);
 				Test->TestEqual(TEXT("Only base towns remain"),Roots,2);
 				Test->TestTrue(TEXT("GM falls back to base town"),OriginalRoot.IsValid() && Town->GMBox()==OriginalRoot.Get());
 				for (const auto& NPC : Departed) Test->TestFalse(TEXT("Departed NPC destroyed"),NPC.IsValid());

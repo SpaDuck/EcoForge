@@ -7,6 +7,7 @@ from pydantic import Field, StrictInt
 
 from v3.contracts import Contract
 from .ability_sources import implementation
+from . import studio_skill
 from .contracts import ABILITY_ROWS, COMMON, strict_schema
 from .definitions import blocking_states
 from .providers import OpenAICompatibleProvider, ReadOnlyStudioCodex
@@ -14,7 +15,7 @@ from .providers import OpenAICompatibleProvider, ReadOnlyStudioCodex
 
 class Finding(Contract):
     number: StrictInt = Field(ge=1)
-    verdict: Literal["met", "unmet", "external", "uncertain"]
+    verdict: Literal["met", "unmet", "external", "uncertain", "replaced"]
     evidence: list[str] = Field(min_length=1, max_length=5)
     reason: str = Field(min_length=1, max_length=220, pattern=r"\S")
 
@@ -37,7 +38,7 @@ NPC_RULES = """检查 NPC 最终配置。original 是原先已发布配置，仅
 核对身份、能力授予及参数、日程分钟与跨午夜、候选相对权重、反应顺序及停用状态、事件条件、目标类型与范围、同名绑定。
 每个时段主项和候选按权重只选一项，缺省权重 1。oncePerSlot 缺省 false，默认持续执行。反应按顺序选首条满足条件且可用的，优先于日程。
 Ability.Move 只去单点。Ability.Patrol 在多点间循环。Ability.Interact 到达后按物件交互类型执行。目标绑定由 Spawner 按名称指定。
-看组合能力的实际步骤。仅有职业名称或气泡不能改变阵营、物品或伤害。天气与攻城来自出生归属，区域判断看当前位置。
+原生能力检查 implementation、behavior 和 nativeCpp，组合能力检查实际步骤。按时段的 startNextOnSuccess 核对成功接续。按原文区分执行一次动作和永久保持某个世界状态。仅有职业名称或气泡不能改变阵营、物品或伤害。天气与攻城来自出生归属，区域判断看当前位置。
 精确判断他人的活动不能用工位是否空闲代替。区分伪装与真实阵营。不要把未请求的变化当作需求。"""
 
 ABILITY_RULES = """检查单次调用的组合能力，结合给出的只读 cpp 和动作说明，按行跟踪当前目标、参数、移动、成功路径、超时、失败跳转、循环和清理。
@@ -79,33 +80,51 @@ def npc_evidence(unit, library, original, references, issues):
     for row in ABILITY_ROWS:
         tag = row["AbilityTag"]["TagName"]
         if tag in used:
-            facts[tag] = dict(steps=row["Steps"], passive=row.get("bPassive", False),
-                              defaultScope=row.get("DefaultTargetScope", "Inherit"),
-                              blockedBy=blocking_states(row))
-    return dict(facts=facts, original=original, references=references, referenceIssues=issues)
+            facts[tag] = dict(studio_skill.card(row), blockedBy=blocking_states(row))
+    return dict(facts=facts, original=original, references=references, referenceIssues=issues,
+                typeAliases=studio_skill.type_aliases(),
+                nativeCpp=studio_skill.npc_sources(used, bindings=True, schedule=True))
 
 
 def ability_evidence(steps, scope, hints):
     ops = list(dict.fromkeys(s["Op"] for s in steps))
     facts = {"匹配方式": scope}
     facts.update({f"步骤{i}": step for i, step in enumerate(steps, 1)})
-    return dict(facts=facts, hints={op: hints[op] for op in ops}, cpp=implementation(ops))
+    return dict(facts=facts, hints={op: hints[op] for op in ops}, cpp=implementation(ops),
+                typeAliases=studio_skill.type_aliases())
 
 
 def new_reviewer(provider):
     return {"codex": ReadOnlyStudioCodex, "openai": OpenAICompatibleProvider}[provider]()
 
 
-def assess(provider, kind, prompt, make_evidence):
+REVISION_RULES = """这是第几轮由 turns 顺序确定，最后一条是本次改动。每条 clauses 有 turn，分轮核对全部策划原话，不能只看最新一轮。
+按时间顺序理解，后来的明确变更优先，未提及的旧要求继续有效。只有整条旧条件被后续明确替换或撤回时才标为 replaced，
+在 reason 指出哪一轮改了什么，引用新方案的对应配置。最后一轮绝不能标为 replaced。部分替换时仍应核对保留的条件。
+comparisonBase 是上一次可供修改的配置，用于核对“其余不变”等相对要求；它本身不是新的需求或正确答案。只用最终 facts 判定本次结果。
+"""
+
+
+def assess(provider, kind, prompt, make_evidence, *, dialogue=None):
     """No generation reply, self-rating, repair history or model-supplied verdict is forwarded."""
     try:
         context = make_evidence()
-        parts = clauses(prompt)
+        prior = dialogue.prior_text if dialogue else []
+        turns = [*prior, prompt]
+        parts = [dict(turn=n, text=clause) for n, text in enumerate(turns, 1)
+                 for clause in clauses(text)]
         schema = strict_schema(Assessment)
+        if not prior:
+            schema["$defs"]["Finding"]["properties"]["verdict"]["enum"].remove("replaced")
         schema["$defs"]["Finding"]["properties"]["evidence"]["items"]["enum"] = list(context["facts"])
         rules = {"npc": NPC_RULES, "ability": ABILITY_RULES}[kind]
-        data = dict(request=prompt, clauses=[dict(number=i, text=s) for i, s in enumerate(parts, 1)],
-                    constraints=RULES + rules, **context)
+        if prior:
+            context = dict(context, turns=turns, comparisonBase=dialogue.basis,
+                           comparisonTurn=dialogue.basis_turn)
+            rules += "\n" + REVISION_RULES
+        data = dict(request=prompt, clauses=[dict(number=i, **s) if prior else dict(number=i, text=s["text"])
+                                             for i, s in enumerate(parts, 1)],
+                    constraints=RULES + rules + studio_skill.instructions(), **context)
         raw = new_reviewer(provider)._request(data, schema)
         findings = Assessment.model_validate(raw).findings
         if sorted(f.number for f in findings) != list(range(1, len(parts) + 1)):
@@ -114,11 +133,17 @@ def assess(provider, kind, prompt, make_evidence):
         for f in sorted(findings, key=lambda item: item.number):
             if set(f.evidence) - context["facts"].keys():
                 return failed("复评引用的配置或步骤不存在。")
-            items.append(dict(requirement=parts[f.number-1], **f.model_dump()))
+            part = parts[f.number-1]
+            if f.verdict == "replaced" and part["turn"] == len(turns):
+                return failed("复评不能用旧要求跳过本轮修改。")
+            item = dict(requirement=part["text"], **f.model_dump())
+            if prior:
+                item["turn"] = part["turn"]
+            items.append(item)
         verdicts = {f.verdict for f in findings}
         status = ("blocked" if "unmet" in verdicts else "uncertain" if "uncertain" in verdicts else
                   "conditional" if "external" in verdicts else "passed")
-        return dict(status=status, items=items)
+        return dict(status=status, items=items, **({"turnCount": len(turns)} if prior else {}))
     except (TimeoutError, subprocess.TimeoutExpired):
         return failed("复评请求超时。")
     except (ValueError, KeyError, TypeError):

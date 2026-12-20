@@ -251,7 +251,7 @@ bool FTownPlaceEditorTest::RunTest(const FString&)
 		const auto Saved=UTownObjectCatalog::Assemble(*World);
 		const auto Full=UTownObjectCatalog::EditorSnapshot(*World);
 		TestEqual(TEXT("Saved LD boundaries"),Saved.Layout.Areas.Num(),23);
-		TestEqual(TEXT("All LD records"),Full.Num(),93);
+		TestEqual(TEXT("All LD records"),Full.Num(),94);
 		TestTrue(TEXT("All authored IDs unique"),Saved.Conflicts.IsEmpty());
 		auto Compare=[&](const TArray<FTownObjectRecord>& Rows)
 		{
@@ -299,10 +299,10 @@ bool FTownPlaceEditorTest::RunTest(const FString&)
 		{
 			TGuardValue<FString> Guard(Catalog->SourceStamp,FString(TEXT("stale")));
 			AddExpectedError(TEXT("与索引版本不一致"),EAutomationExpectedErrorFlags::Contains,1);
-			TestEqual(TEXT("Stale hidden slice is rejected"),UTownObjectCatalog::EditorSnapshot(*World).Num(),65);
+			TestEqual(TEXT("Stale hidden slice is rejected"),UTownObjectCatalog::EditorSnapshot(*World).Num(),66);
 		}
 		UEditorLevelUtils::SetLevelVisibility(RemoteLD,true,false,ELevelVisibilityDirtyMode::DontModify);
-		TestEqual(TEXT("Hidden remote objects are offline"),Loaded.Num(),65);
+		TestEqual(TEXT("Hidden remote objects are offline"),Loaded.Num(),66);
 		Compare(Partial);
 		// Change only the editor view. The disk-only path must remain unchanged.
 		for (TActorIterator<ATownWorldObject> It(World);It;++It)
@@ -313,7 +313,7 @@ bool FTownPlaceEditorTest::RunTest(const FString&)
 			const auto Overlay=UTownObjectCatalog::EditorSnapshot(*World);
 			It->ObjectTag=Tag;
 			TestEqual(TEXT("Unsaved removal replaces rather than appends a slice"),Overlay.Num(),Full.Num()-1);
-			TestEqual(TEXT("Saved rows still read independently"),UTownObjectCatalog::Assemble(*World).Records.Num(),93);
+			TestEqual(TEXT("Saved rows still read independently"),UTownObjectCatalog::Assemble(*World).Records.Num(),94);
 			break;
 		}
 		return true;

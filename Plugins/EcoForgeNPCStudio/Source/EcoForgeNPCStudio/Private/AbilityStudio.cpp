@@ -1,6 +1,7 @@
 #include "AbilityStudio.h"
 #include "BehaviorPreview.h"
 #include "StudioReview.h"
+#include "StudioDialogue.h"
 #include "TownScopeOptions.h"
 #include "TownDefinitions.h"
 #include "Town/TownProgram.h"
@@ -196,17 +197,35 @@ public:
 	TSharedPtr<SBox> ReviewBox;
 	TSharedPtr<SScrollBox> ReviewScroll;
 	FString ReviewedPrompt;
-	bool bMayAdopt=false,bShowReview=false;
+	TSharedPtr<SStudioDialogue> Dialogue;
+	TSharedPtr<FJsonObject> LastResponse;
+	bool bMayAdopt=false,bShowReview=false,bHistorical=false,bContinuing=false;
 	bool PromptChanged() const
 	{
-		return bShowReview && ReviewedPrompt!=Prompt->GetText().ToString().TrimStartAndEnd();
+		return (bShowReview || (LastResponse && !Reply.IsEmpty())) && ReviewedPrompt!=Prompt->GetText().ToString().TrimStartAndEnd();
 	}
 	bool CanAdopt() const
 	{
-		return !Proc.IsValid() && bMayAdopt && !Proposal.IsEmpty() && !PromptChanged();
+		return !Proc.IsValid() && !bHistorical && bMayAdopt && !Proposal.IsEmpty() && !PromptChanged() &&
+			!Dialogue->HasInput();
+	}
+	void ForgetConversation()
+	{
+		LastResponse.Reset();
+		Dialogue->Reset();
+	}
+	void Revise() { Generate(true); }
+	void NewConversation()
+	{
+		if (Proc.IsValid()) return;
+		ForgetConversation(); ResetReview();
+		Prompt->SetText(FText::GetEmpty());
+		Behavior->Refresh(true);
+		Status=TEXT("已开始新对话，编辑区的步骤不变。");
 	}
 	void ResetReview()
 	{
+		bHistorical=false;
 		Reply.Reset();
 		Proposal.Reset();
 		bMayAdopt=bShowReview=false;
@@ -234,7 +253,7 @@ public:
 		StudioBehavior::FReport Report;
 		const bool bCandidate=!Proposal.IsEmpty();
 		const auto& Program=bCandidate?Proposal:Steps;
-		Report.Section(!bCandidate?TEXT("行为预览   /   当前编辑"):bMayAdopt?TEXT("行为预览   /   待采用方案"):TEXT("行为预览   /   未通过复核 · 仅供查看"),
+		Report.Section(!bCandidate?TEXT("行为预览   /   当前编辑"):bHistorical?TEXT("行为预览   /   上次生成快照"):bMayAdopt?TEXT("行为预览   /   待采用方案"):TEXT("行为预览   /   未通过复核 · 仅供查看"),
 			TEXT("默认匹配 · ")+TownScopeOptions::DefaultLabel(bCandidate?ProposalScope:DefaultScope)+
 			TEXT("。调用方可覆盖。按配置解读，实际结果受目标、场景和状态影响。"));
 		Report.Program(Program);
@@ -243,7 +262,7 @@ public:
 	void OnNotesChanged(const FText&) { Changed(); }
 	bool CanClose() const
 	{
-		return !Proc.IsValid() && ((!Dirty && Proposal.IsEmpty()) ||
+		return !Proc.IsValid() && ((!Dirty && Proposal.IsEmpty() && !Dialogue->HasInput()) ||
 			FMessageDialog::Open(EAppMsgType::YesNo,Text(TEXT("放弃未发布的能力修改和候选草稿？")))==EAppReturnType::Yes);
 	}
 	void Construct(const FArguments&)
@@ -262,7 +281,10 @@ public:
 			+ SVerticalBox::Slot().AutoHeight()
 			[SNew(SHorizontalBox).IsEnabled_Lambda([this]{return !Proc.IsValid();})
 				+ SHorizontalBox::Slot().FillWidth(1)[MakeStudioPrompt(Prompt,Text(TEXT("描述能力，例如：回到自己的床，交互后等待 30 秒")))]
-				+ SHorizontalBox::Slot().AutoWidth().Padding(6,0)[SNew(SBox).ToolTipText(Text(TEXT("先按简述筛选原子动作，再发送所选动作的 C++ 片段和相关函数。有候选时再由独立会话复评用到的动作和参数。最多三次调用，未通过不能采用。")))
+				+ SHorizontalBox::Slot().AutoWidth().Padding(6,0,0,0)
+				[SNew(SBox).Visibility_Lambda([this]{return LastResponse && Reply.IsEmpty()?EVisibility::Visible:EVisibility::Collapsed;})
+					[Button(TEXT("查看上次回复"),[this]{ ShowResult(LastResponse,true); })]]
+				+ SHorizontalBox::Slot().AutoWidth().Padding(6,0)[SNew(SBox).ToolTipText(Text(TEXT("从顶部描述重新开始。要保留历次要求，请使用回复下方的「继续修改」。每轮筛选、生成与独立复评最多三次调用。")))
 					[Button(TEXT("Codex 生成草稿"),[this]{Generate();},true)]]
 				+ SHorizontalBox::Slot().AutoWidth()[SNew(SComboButton).OnGetMenuContent_Lambda([this]()->Widget{
 					FMenuBuilder Menu(true,nullptr);
@@ -275,17 +297,29 @@ public:
 					return Menu.MakeWidget();
 				}).ButtonContent()[Label(TEXT("离线示例"))]]]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0,8)
-			[SNew(SHorizontalBox).Visibility_Lambda([this]{return Reply.IsEmpty()?EVisibility::Collapsed:EVisibility::Visible;})
+			[SNew(SHorizontalBox).IsEnabled_Lambda([this]{return !Proc.IsValid();})
+				.Visibility_Lambda([this]{return Reply.IsEmpty()?EVisibility::Collapsed:EVisibility::Visible;})
 				+ SHorizontalBox::Slot().FillWidth(1)[SNew(SBox).MaxDesiredHeight(218)[SAssignNew(ReviewScroll,SScrollBox)
 					+SScrollBox::Slot()[SAssignNew(ReviewBox,SBox)]
 					+SScrollBox::Slot()[SNew(STextBlock).AutoWrapText(true).Text_Lambda([this]{return Text(Reply);})
 						.Visibility_Lambda([this]{return bShowReview?EVisibility::Collapsed:EVisibility::Visible;})]]]
-				+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).Visibility_Lambda([this]{return Proposal.IsEmpty()?EVisibility::Collapsed:EVisibility::Visible;})
-					[SNew(SButton).IsEnabled_Lambda([this]{return CanAdopt();})
-						.Text_Lambda([this]{return Text(PromptChanged()?TEXT("需重新生成"):bMayAdopt?TEXT("采用到编辑区"):TEXT("禁止采用"));})
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top).Padding(8,0,0,0)
+				[SNew(SVerticalBox)
+					+ SVerticalBox::Slot().AutoHeight()
+					[SNew(SButton).HAlign(HAlign_Center)
+						.Visibility_Lambda([this]{return Proposal.IsEmpty()?EVisibility::Collapsed:EVisibility::Visible;})
+						.IsEnabled_Lambda([this]{return CanAdopt();})
+						.Text_Lambda([this]{return Text(bHistorical?TEXT("历史快照"):PromptChanged()?TEXT("需重新生成"):bMayAdopt?TEXT("采用到编辑区"):TEXT("禁止采用"));})
 						.ButtonColorAndOpacity(FLinearColor(.05f,.5f,.42f)).ContentPadding(FMargin(8,5))
-						.OnClicked_Lambda([this]{Adopt();return FReply::Handled();})]]
-				+ SHorizontalBox::Slot().AutoWidth()[Button(TEXT("关闭回复"),[this]{ResetReview(); Behavior->Refresh(true);})]]
+						.OnClicked_Lambda([this]{Adopt();return FReply::Handled();})]
+					+ SVerticalBox::Slot().AutoHeight().Padding(0,5,0,0)
+					[Button(TEXT("关闭回复"),[this]{ResetReview(); Behavior->Refresh(true);})]]]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0,0,0,5)
+			[SAssignNew(Dialogue,SStudioDialogue)
+				.Visibility_Lambda([this]{return LastResponse && !Reply.IsEmpty()?EVisibility::Visible:EVisibility::Collapsed;})
+				.IsEnabled_Lambda([this]{return !Proc.IsValid() && !PromptChanged();})
+				.OnRevise(this,&SAbilityPanel::Revise)
+				.OnRestart(this,&SAbilityPanel::NewConversation)]
 			+ SVerticalBox::Slot().FillHeight(1)
 			[SNew(SHorizontalBox).IsEnabled_Lambda([this]{return !Proc.IsValid();})
 				+ SHorizontalBox::Slot().FillWidth(.34f).Padding(0,0,10,0)
@@ -467,6 +501,8 @@ public:
 	}
 	void Edit(FName Row,const FNPCAbilityDefinitionRow& Def)
 	{
+		ForgetConversation();
+		Prompt->SetText(FText::GetEmpty());
 		EditingRow=Row;
 		DefaultScope=Def.DefaultTargetScope;
 		Steps=Def.Steps;
@@ -555,6 +591,7 @@ public:
 	}
 	void Example(int32 Index=0)
 	{
+		ForgetConversation();
 		ProposalScope=ETownTargetScope::Inherit;
 		Behavior->Refresh(true);
 		ResetReview();
@@ -616,9 +653,9 @@ public:
 	}
 	void Publish();
 	void Commit(UDataTable* Table,FName Row,const FString& AbilityName);
-	void Generate();
+	void Generate(bool bRevision=false);
 	void ReadResponse();
-	void ShowResult(const TSharedPtr<FJsonObject>& Result);
+	void ShowResult(const TSharedPtr<FJsonObject>& Result, bool bHistory=false);
 	EActiveTimerReturnType Poll(double,float);
 };
 
@@ -669,6 +706,7 @@ void SAbilityPanel::Commit(UDataTable* Table,FName Row,const FString& AbilityNam
 		Status=TEXT("保存失败，表已还原。新注册的标签可能仍在配置中。");
 		return;
 	}
+	ForgetConversation(); ResetReview(); Behavior->Refresh(true);
 	EditingRow=Row;
 	TitleInput->SetText(Text(Def.DisplayName));
 	NotesInput->SetText(Text(Def.Description));
@@ -705,8 +743,9 @@ static TSharedRef<FJsonObject> BuildAbilityRequest(const FString& Brief)
 	return Request;
 }
 
-void SAbilityPanel::Generate()
+void SAbilityPanel::Generate(bool bRevision)
 {
+	if (Proc.IsValid() || (bRevision && (Reply.IsEmpty() || PromptChanged() || !Dialogue->HasInput()))) return;
 	if (Prompt->GetText().ToString().TrimStartAndEnd().IsEmpty()) {Status=TEXT("请先输入需求");return;}
 	const FString Root=FPaths::ConvertRelativePathToFull(FPaths::ProjectDir());
 	const FString Tools=Root/TEXT("Tools/EcoForge_Pipeline");
@@ -714,14 +753,16 @@ void SAbilityPanel::Generate()
 	if (Python.IsEmpty()) Python=Tools/TEXT(".venv/Scripts/python.exe");
 	Dir=Root/TEXT("Saved/AbilityStudio")/FGuid::NewGuid().ToString(EGuidFormats::Digits);
 	const auto Request=BuildAbilityRequest(Prompt->GetText().ToString());
+	if (bRevision && !Dialogue->Prepare(Request)) return;
 	FString Json;
 	if (!IFileManager::Get().MakeDirectory(*Dir,true) || !FJsonSerializer::Serialize(Request,TJsonWriterFactory<>::Create(&Json)) ||
 		!FFileHelper::SaveStringToFile(Json,*(Dir/TEXT("request.json")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
 	{Status=TEXT("无法写入临时请求");return;}
 	const FString Args=FString::Printf(TEXT("-B -X utf8 \"%s\" \"%s\""),*(Tools/TEXT("ability_studio.py")),*Dir);
 	Proc=FPlatformProcess::CreateProc(*Python,*Args,false,true,true,nullptr,0,*Tools,nullptr);
-	if (!Proc.IsValid()) {Status=TEXT("Python 启动失败");return;}
-	ResetReview();Behavior->Refresh(true);Status=TEXT("Codex 正在筛选动作并参考只读 C++ 实现生成草稿 · 当前编辑内容保留");
+	if (!Proc.IsValid()) {Status=TEXT("Python 启动失败，已保留编辑内容");return;}
+	bContinuing=bRevision;
+	Status=bRevision?TEXT("正在根据补充要求重新筛选动作并修改方案…"):TEXT("Codex 正在筛选动作并参考只读 C++ 实现生成草稿 · 当前编辑内容保留");
 	RegisterActiveTimer(.15f,FWidgetActiveTimerDelegate::CreateSP(this,&SAbilityPanel::Poll));
 }
 
@@ -743,13 +784,27 @@ void SAbilityPanel::ReadResponse()
 	TSharedPtr<FJsonObject> Result;
 	if (!FFileHelper::LoadFileToString(Json,*(Dir/TEXT("response.json"))) ||
 		!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json),Result)) Result.Reset();
+	FString State;
+	if (!Result || !Result->TryGetStringField(TEXT("status"),State) || State=="error" ||
+		(bContinuing && !Result->HasTypedField<EJson::Object>(TEXT("conversation"))))
+	{
+		FString Why;
+		if (Result) Result->TryGetStringField(TEXT("summary"),Why);
+		Status=TEXT("生成未完成，原方案与输入已保留。")+Why;
+		return;
+	}
 	ShowResult(Result);
+	IFileManager::Get().DeleteDirectory(*Dir,false,true);
 }
 
-void SAbilityPanel::ShowResult(const TSharedPtr<FJsonObject>& Result)
+void SAbilityPanel::ShowResult(const TSharedPtr<FJsonObject>& Result, bool bHistory)
 {
 	Behavior->Refresh(true);
 	ResetReview();
+	Dialogue->SetResponse(Result);
+	LastResponse=Dialogue->HasThread()?Result:nullptr;
+	bHistorical=bHistory;
+	ReviewedPrompt=LastResponse ? Dialogue->FirstPrompt():Prompt->GetText().ToString().TrimStartAndEnd();
 	Status=TEXT("生成未完成，请检查 Python 与模型配置。");
 	if (Result)
 	{
@@ -758,7 +813,9 @@ void SAbilityPanel::ShowResult(const TSharedPtr<FJsonObject>& Result)
 		ProposalScope=TownScopeOptions::Parse(ScopeKey);
 		const auto State=Result->GetStringField(TEXT("status"));
 		const FString Prefix=FString(State=="full"?TEXT("满足"):State=="partial"?TEXT("部分满足"):TEXT("未生成"))+TEXT(" · ");
+		const auto Revision=Dialogue->UpdateText(Result);
 		Reply=Prefix+Result->GetStringField(TEXT("summary"));
+		if (!Revision.IsEmpty()) Reply+=TEXT("\n")+Revision;
 		for (auto Gap : Result->GetArrayField(TEXT("gaps"))) Reply+=TEXT("\n未满足 · ")+Gap->AsString();
 		TArray<FString> Names;
 		const TArray<TSharedPtr<FJsonValue>>* Supplied=nullptr;
@@ -790,6 +847,7 @@ void SAbilityPanel::ShowResult(const TSharedPtr<FJsonObject>& Result)
 		{
 			Proposal.Reset();
 			Reply=TEXT("未生成 · UE 步骤校验失败，已保留当前编辑。");
+			Dialogue->AddValidation(Status);
 		}
 		else
 		{
@@ -797,9 +855,9 @@ void SAbilityPanel::ShowResult(const TSharedPtr<FJsonObject>& Result)
 			const auto Peer=StudioReview::Read(Result,State,!Result->GetArrayField(TEXT("gaps")).IsEmpty());
 			bMayAdopt=Peer.bAllowed;
 			bShowReview=true;
-			ReviewedPrompt=Prompt->GetText().ToString().TrimStartAndEnd();
 			ReviewBox->SetContent(StudioReview::Compare(Reply.RightChop(Prefix.Len()),Peer));
-			Status=FString::Printf(TEXT("候选步骤 %d  ·  %s  当前编辑内容保留。"),Proposal.Num(),*Peer.Message);
+			Status=bHistory ? TEXT("上次生成快照，仅供查看或继续修改。"):
+				FString::Printf(TEXT("候选步骤 %d  ·  %s  当前编辑内容保留。"),Proposal.Num(),*Peer.Message);
 		}
 	}
 }
@@ -827,9 +885,9 @@ void Open(const FString& Prompt,TFunction<void(const FString&,const FString&)> A
 				UI->Status=TEXT("当前能力仍在生成，未带入新需求。请完成后回到 NPC Studio 再选一次。");
 				return;
 			}
+			UI->ForgetConversation(); UI->ResetReview(); UI->Behavior->Refresh(true);
 			UI->Prompt->SetText(Text(Prompt));
 			UI->Status=TEXT("已从 NPC Studio 带入一项能力需求。仅更新描述，尚未生成，原有步骤保持不变。");
-			if (!UI->Reply.IsEmpty()) UI->Status+=TEXT(" 当前回复属于上一次生成。");
 		}
 		UI->Notify=MoveTemp(AfterPublish);
 	}

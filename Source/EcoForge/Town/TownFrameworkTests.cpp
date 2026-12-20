@@ -1022,6 +1022,107 @@ bool FTownOnceScheduleTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTownSuccessContinuationTest, "EcoForge.Town.SuccessContinuation",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FTownSuccessContinuationTest::RunTest(const FString&)
+{
+	using namespace TownTags;
+	auto* World=UWorld::CreateWorld(EWorldType::Game,false);
+	if (!World) return false;
+	GEngine->CreateNewWorldContext(EWorldType::Game).SetCurrentWorld(World);
+	ON_SCOPE_EXIT { World->DestroyWorld(false); GEngine->DestroyWorldContext(World); };
+	auto* Town=World->GetSubsystem<UTownWorldSubsystem>();
+	if (!Town || !Town->ReloadTownDatabase()) return false;
+	auto& DB=Town->Database;
+	const FName OwnerId("100001"), First("300981"), Ordinary("300982"), Last("300983");
+	auto& Ids=DB.ScheduleIds.FindChecked(OwnerId);
+	Ids={First,Ordinary,Last};
+	FNPCScheduleRow Night;
+	Night.NPCId=OwnerId; Night.StartMinute=1380; Night.EndMinute=1440;
+	Night.RequiredAbilityTag=Ability_Wait; Night.ActivityLabel=TEXT("单次测试");
+	TestFalse(TEXT("Legacy rows do not pre-start another block"),Night.bStartNextOnSuccess);
+	Night.bOncePerSlot=true; Night.bStartNextOnSuccess=true;
+	DB.Schedules.Add(Last,Night);
+	Night.StartMinute=0; Night.EndMinute=60; Night.bContinuesPreviousDay=true;
+	DB.Schedules.Add(First,Night);
+	FNPCScheduleRow Day;
+	Day.NPCId=OwnerId; Day.StartMinute=60; Day.EndMinute=1380;
+	Day.RequiredAbilityTag=Ability_Wait; Day.ActivityLabel=TEXT("普通日程");
+	Day.Alternatives.Add(static_cast<const FNPCScheduleActivity&>(Day));
+	Day.Alternatives[0].ActivityLabel=TEXT("另一项");
+	DB.Schedules.Add(Ordinary,Day);
+	TestTrue(TEXT("Both sides of midnight resolve to the same next slot"),
+		DB.NextContinuousSlot(Ids,0)==Ordinary && DB.NextContinuousSlot(Ids,2)==Ordinary);
+	DB.Schedules.FindChecked(Ordinary).bOncePerSlot=true;
+	TestTrue(TEXT("No pre-start of a second one-shot"),DB.NextContinuousSlot(Ids,2).IsNone());
+	DB.Schedules.FindChecked(Ordinary).bOncePerSlot=false;
+	DB.Schedules.FindChecked(First).bContinuesPreviousDay=false;
+	DB.Schedules.FindChecked(First).bOncePerSlot=false;
+	TestTrue(TEXT("A last slot can lead to the first slot of tomorrow"),DB.NextContinuousSlot(Ids,2)==First);
+	DB.Schedules.FindChecked(First)=Night;
+
+	auto& Raid=DB.Reactions.FindChecked("400002");
+	Raid.RequiredAbilityTag=Ability_Wait; Raid.TargetObjectTag=FGameplayTag(); Raid.TargetBinding=NAME_None;
+	auto& Reactions=DB.Masters.FindChecked(OwnerId).Reactions;
+	Reactions.Reset(); Reactions.AddDefaulted_GetRef().ReactionId="400002";
+	Town->SetMinuteOfDay(1439);
+	auto* NPC=World->SpawnActor<ATownNPCCharacter>();
+	if (!NPC || !NPC->InitializeNPC(OwnerId,*DB.FindIdentity(OwnerId))) return false;
+	NPC->InstanceId=FGuid(1,2,3,4);
+	auto* Scheduler=NPC->Scheduler.Get();
+	Scheduler->Start();
+	ON_SCOPE_EXIT { Scheduler->Stop(); };
+	const auto& State=Scheduler->GetSnapshot();
+	auto Evaluate=[Scheduler]{ Scheduler->EvaluateNow(TEXT("接续测试")); };
+	if (!TestTrue(TEXT("Before completion only the timed task runs"),
+		State.Current.WinningRowId==Last && State.Current.Context.OnceSlot==Last)) return false;
+	const auto Context=State.Current.Context;
+	// At 00:15 there is a valid later block starting at 01:00. It still must not be
+	// selected merely because an uncompleted task cannot find its binding.
+	Town->SetMinuteOfDay(15);
+	auto& Block=DB.Schedules.FindChecked(First);
+	Block.TargetBinding="NotPlaced"; Block.TargetObjectTag=Interact_Bed;
+	Evaluate();
+	TestTrue(TEXT("No fallback through a success gate"),State.Current.WinningSource==ENPCSource::None &&
+		State.ScheduleStatus.Contains(TEXT("等待重试")));
+	Block.TargetBinding=NAME_None; Block.TargetObjectTag=FGameplayTag();
+	Town->SetMinuteOfDay(1439);
+	Evaluate();
+	TestTrue(TEXT("Retry the original task"),State.Current.WinningRowId==Last);
+	Scheduler->ReportCompletion(Context);
+	Evaluate();
+	const int32 Choice=State.Current.ChoiceIndex;
+	TestTrue(TEXT("Immediately start next without duty, fallback or another completion marker"),
+		State.Current.bEarlyStart && !State.Current.bBorrowed && State.Current.WinningRowId==Ordinary &&
+		State.Current.Context.Duty.Row.IsNone() && State.Current.Context.OnceSlot.IsNone() &&
+		State.ScheduleId==Last && State.StateHistory.Last().Describe().Contains(TEXT("提前执行")));
+	// Make the next action itself unavailable without touching completion.
+	auto& Following=DB.Schedules.FindChecked(Ordinary);
+	Following.TargetObjectTag=Interact_Bed; Following.TargetBinding="NotPlaced";
+	Following.Alternatives[0].TargetObjectTag=Interact_Bed; Following.Alternatives[0].TargetBinding="NotPlaced";
+	Evaluate();
+	TestTrue(TEXT("If the next activity is blocked, do not replay the one-shot"),
+		State.Current.WinningSource==ENPCSource::None && State.ScheduleStatus.Contains(TEXT("等待接续")));
+	Following=Day;
+	Evaluate();
+	TestTrue(TEXT("Only the next activity resumes"),State.Current.bEarlyStart && State.Current.ChoiceIndex==Choice);
+	Town->StartBanditRaid(); Evaluate();
+	TestTrue(TEXT("Reaction has priority after success"),State.Current.WinningSource==ENPCSource::Reaction);
+	Town->StopBanditRaid(); Evaluate();
+	TestTrue(TEXT("Resume continuation, not one-shot"),State.Current.bEarlyStart && State.Current.ChoiceIndex==Choice);
+	Town->NextDay(); Town->SetMinuteOfDay(1); Evaluate();
+	TestTrue(TEXT("Same continuation across midnight"),State.ScheduleId==First && State.Current.bEarlyStart &&
+		State.Current.WinningRowId==Ordinary && State.Current.ChoiceIndex==Choice);
+	Town->SetMinuteOfDay(60); Evaluate();
+	TestTrue(TEXT("Natural boundary keeps the same weighted pick"),State.ScheduleId==Ordinary && !State.Current.bEarlyStart &&
+		State.Current.ChoiceIndex==Choice);
+	Town->SetMinuteOfDay(1380); Evaluate();
+	TestTrue(TEXT("New evening starts a fresh occurrence"),State.Current.WinningRowId==Last &&
+		State.Current.Context.OnceDay!=Context.OnceDay);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTownWeightedScheduleTest, "EcoForge.Town.WeightedSchedule",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 

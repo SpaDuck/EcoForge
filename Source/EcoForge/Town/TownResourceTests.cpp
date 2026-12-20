@@ -191,7 +191,7 @@ bool FTwinfordClaimTest::RunTest(const FString&)
 		}
 		auto* World = AutomationCommon::GetAnyGameWorld();
 		auto* Town = World ? World->GetSubsystem<UTownWorldSubsystem>() : nullptr;
-		if (!Town || Town->GetNPCs().Num() != 20) return false;
+		if (!Town || Town->GetNPCs().Num() != 21) return false;
 		UTownDebugWidget* Panel = nullptr;
 		for (TObjectIterator<UTownDebugWidget> It; It; ++It)
 			if (It->GetWorld() == World && It->IsInViewport()) Panel = *It;

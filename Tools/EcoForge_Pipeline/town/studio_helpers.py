@@ -45,6 +45,8 @@ def schedule_draft(rows):
         block = dict(start=row["StartMinute"], end=row["EndMinute"], **activity(row))
         if row.get("bOncePerSlot"):
             block["oncePerSlot"] = True
+        if row.get("bStartNextOnSuccess"):
+            block["startNextOnSuccess"] = True
         if row.get("Alternatives") or block["weight"] != 1:
             block["alternatives"] = [activity(a) for a in row.get("Alternatives", [])]
         else:
@@ -296,10 +298,6 @@ def generate(book, npc, prompt, provider, fault=None, faction="Town"):
             provider = PROVIDERS[provider]()
         except (KeyError, ValueError, RuntimeError, OSError) as exc:
             raise ValueError(f"生成服务不可用，请检查配置。{exc}") from exc
-    if npc not in book.manifest.npcs and faction == "Town" and prompt.strip():
-        prompt += ("\n场景约定：新镇民默认住客房 Owner.Guest。"
-                   "回家睡觉使用 HomeBed 实例绑定并关闭归属过滤，喝酒用 Interact.TavernSeat，酒馆服务复用 400007。"
-                   "如有明确的其他住所要求，按要求安排。")
     recorder = RecordingProvider(provider)
     with TemporaryDirectory(prefix="town-ai-") as temp:
         base, candidate = Path(temp) / "base", Path(temp) / "candidate"
