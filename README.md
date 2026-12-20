@@ -12,7 +12,7 @@ NPC Studio 和 Ability Studio 现可在复评后继续修改草稿。两个工�
 
 ## 四分钟实机演示
 
-视频和面试作品集记录了[阿禾版本](https://github.com/SpaDuck/EcoForge/tree/eca654a768a17459f4c77f93616955b9e035a017)的演示。当前工程还包括皮皮和后续工作台更新。
+视频记录了[阿禾版本](https://github.com/SpaDuck/EcoForge/tree/eca654a768a17459f4c77f93616955b9e035a017)的演示。新版作品集第 6、7 页补充了皮皮的复评案例，并对照两种单次日程。阿禾报时后在广场等到半点，皮皮关门后立即去闲逛。
 
 | 时间 | 观察点 |
 | --- | --- |
