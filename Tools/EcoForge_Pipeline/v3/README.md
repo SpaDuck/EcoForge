@@ -30,7 +30,7 @@ $py = ".\.venv\Scripts\python.exe"
 & $py cli_v3.py generate --provider codex --entity-id ECO_CAMP_NPC_002 --request "阿青白天巡视，20点后休息，遇豹警戒，下雨避雨，熟人靠近聊苔鹿。" --base output/v3_golden
 ```
 
-Codex 使用指定的 `--dangerously-bypass-approvals-and-sandbox`，通过 stdin 明令禁止执行命令和修改文件。提示词无法提供系统级隔离，请仅使用可信输入。每次调用最长 90 秒，只读取本次临时目录的 `-o` 文件。可选的 `--provider openai` 使用本目录 `.env` 中的 `OPENAI_API_KEY`、`OPENAI_MODEL` 和 `OPENAI_BASE_URL`。
+[共享传输层](providers.py) 通过 `codex exec` 在临时目录运行，传入 `--sandbox=read-only`、`--ephemeral`、`--ignore-user-config` 和输出结构约束。单次请求超时为 90 秒。`--provider openai` 读取 `Tools/EcoForge_Pipeline/.env` 的 `OPENAI_API_KEY`、`OPENAI_MODEL` 和 `OPENAI_BASE_URL`，同名环境变量优先。当前小镇的两个工作台另有[模型接入和共用 Skill 说明](../../../Docs/Studio-AI.md)。
 
 ## 校验边界
 

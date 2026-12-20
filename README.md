@@ -8,7 +8,13 @@ Unreal Engine 5.5.4 技术策划个人原型。在双渡河的三座小镇里，
 
 在双渡河关卡中播放，按 **I** 查找 **100011 捣蛋鬼皮皮**。皮皮从 23:00 睡到次日中午，13:00 去关金穗酒馆的大门。一关上门，皮皮就开始原定 15:00 的闲逛。即使老板重新开门，皮皮当天也不会再去关门。详见[实机检查清单](Docs/Town-Next.md)。
 
-NPC Studio 和 Ability Studio 现可在复评后继续修改草稿。两个工作台共用[项目内的生成与复评规则](Tools/EcoForge_Pipeline/town/skills/ecoforge/SKILL.md)，无需另装 Skill。
+## 工作台与大模型
+
+**[工作台接入大模型](Docs/Studio-AI.md)** · [共用 Skill 原文](Tools/EcoForge_Pipeline/town/skills/ecoforge/SKILL.md) · [皮皮与阿禾的生成示例](Docs/Studio-AI.md#两个实测例子)
+
+双渡河实机无需联网调用模型。两个工作台都可以通过本机 Codex CLI 生成草稿。NPC Studio 还支持兼容 API 和离线模板，Ability Studio 可用「离线示例」体验动作编排。共用 Skill 随工程加载，无需另行安装。
+
+生成后可对照自评、独立复评和本地行为预览，继续修改同一份草稿。只有策划采用并手动发布后，配置才会进入正式数据。
 
 ## 四分钟实机演示
 
@@ -32,15 +38,16 @@ NPC Studio 和 Ability Studio 现可在复评后继续修改草稿。两个工�
 
 ## 制作与验证
 
-在 `Tools/EcoForge_Pipeline` 目录用 Python 3.11 准备本地工具环境。现有演示数据已随工程提供。
+以下命令从工程根目录运行，使用 Python 3.11。已有可用虚拟环境时跳过创建步骤。没有 `py` 启动器时可用 [UE 自带的 Python](Docs/Studio-AI.md#准备-python)。
 
 ```powershell
+Set-Location .\Tools\EcoForge_Pipeline
 py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe cli_town.py validate --bundle output/town_active
 ```
 
-UE 菜单「工具」下的 NPC Studio 编辑人物、日程与反应，Ability Studio 组合已有动作。在线生成需要本机配置相应的模型服务，可能产生费用。仅在可信环境处理可信输入。运行时和离线演示无需提供任何密钥。
+UE 菜单「工具」下的 NPC Studio 编辑人物、日程与反应，Ability Studio 组合已有动作。在线生成与复评会消耗额度，并向所选服务发送需求、相关配置和部分源码。详见 [Codex CLI 配置](Docs/Studio-AI.md#接入-codex-cli) 和 [兼容 API 配置](Docs/Studio-AI.md#接入兼容-api)。
 
 - [人物生产与校验](Tools/EcoForge_Pipeline/town/README.md)
 - [67 个原子动作的用法](Docs/Town-Ability-Atoms.md)

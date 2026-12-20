@@ -1,5 +1,7 @@
 # EcoForge Town v4
 
+[工作台接入大模型与排错](../../../Docs/Studio-AI.md) · [共用 Skill 原文](skills/ecoforge/SKILL.md) · [从 UE 按钮到模型](../../../Docs/Studio-AI.md#从-ue-按钮到模型)
+
 在 UE「工具 → NPC Studio」中点击「校验并导入 UE」发布 NPC 四表。旧网页入口已退役。命令行和 Python 草稿只生成独立快照，不能把 `output/town_active` 或其子目录作为导出位置。
 
 在 `Tools/EcoForge_Pipeline` 下运行。黄金包和校验命令全程离线。
@@ -18,7 +20,7 @@
 
 离线 Mock 按 ID 选取黄金角色模板，忽略自然语言。上例先给居民挂上需要战斗能力的守镇反应，校验会输出 `MISSING_REQUIRED_ABILITY`，第二次调用只恢复反应配置。换用 `--fault schedule` 可以演示一分钟重叠。多领域错误直接拒绝，第二次调用后仍有错误也会拒绝发布。
 
-实际生成可使用以下命令。Codex 以只读沙箱和临时会话运行。两个工作台的生成与复评还会禁用命令、应用、插件、子代理和网页搜索。OpenAI 兼容服务可用 `--provider openai`，沿用 v3 的 `OPENAI_MODEL`、`OPENAI_API_KEY` 和 `OPENAI_BASE_URL`。
+以下是命令行独立快照示例。`health` 只检查 Codex CLI 版本和登录状态。`generate` 选择 `codex` 或 `openai` 会发出模型请求，命令行快照不包含 UE 工作台的独立复评和采用流程。工作台的 Codex 后端还会关闭命令执行、应用、插件、子代理和网页搜索。兼容 API 使用工具目录的 `.env` 或同名环境变量。
 
 ```powershell
 .\.venv\Scripts\python.exe cli_town.py health

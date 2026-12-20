@@ -2,6 +2,10 @@
 
 当前小镇请使用 UE 的「工具 → NPC Studio」和「工具 → Ability Studio」，详见[小镇管线说明](town/README.md)。旧版 Streamlit 工作台已退役。
 
+**[工作台的 Skill 与大模型接入](../../Docs/Studio-AI.md)** · [规则原文](town/skills/ecoforge/SKILL.md)
+
+两个工作台的在线生成都可走 Codex CLI。NPC Studio 还可选 `openai`。下方历史原型的 `pipeline.py --mode api` 仅用于早期生态资产演示。
+
 ## Phase 1 生态资产原型
 
 在 `D:\EcoForge\Tools\EcoForge_Pipeline` 中运行以下 PowerShell 命令。项目使用 Python 3.11，依赖版本见 `requirements.txt`。
@@ -23,7 +27,7 @@
 
 Mock 首轮注入苔鹿的回退环、影豹重复 ID、阿青的悬空台词键。第二轮按校验反馈修复并重新验证。雨林中同时命中多个条件时，苔鹿逃离优先于避雨，避雨优先于觅食。影豹在暴风雨时优先避雨。阿青优先警戒，其次避雨，最后问候。各优先级间隔考虑了 C++ 性格加分。
 
-## 接入兼容 API
+## 历史原型接入兼容 API
 
 在工具目录复制 `.env.example` 为 `.env`，填写 `OPENAI_API_KEY`、`OPENAI_BASE_URL` 和 `OPENAI_MODEL`。同名进程环境变量优先。端点须支持 Chat Completions 与严格的 JSON Schema。最多生成三轮，包含首次请求。API 模式下需求和修复反馈会发给配置端点。CLI 的 API 模式默认用 Edge TTS，指定 `--audio tone` 可关闭联网语音。
 
